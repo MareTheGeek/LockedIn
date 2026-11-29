@@ -1,6 +1,6 @@
-import { MainMuscleGroup } from '../types/exercise'
+import { Exercise, MainMuscle } from '../types/exercise'
 
-export const mockMuscleGroup: MainMuscleGroup[] = [
+export const mockMuscleGroup: MainMuscle[] = [
   // Shoulders
   {
     id: '0e52e14d-008e-4bc6-a782-596e80e2161e',
@@ -395,4 +395,5 @@ export const mockMuscleGroup: MainMuscleGroup[] = [
     ],
   },
 ]
+
 

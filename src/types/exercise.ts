@@ -9,25 +9,35 @@ export interface SubMuscles {
   exercises: Exercise[]
 }
 
-export interface MainMuscleGroup {
+export interface MainMuscle {
   id: string
   name: string
-  // subMuscles: SubMuscles[]
-  expanded: boolean
-  selectedMuscle: MuscleName | null
+  subMuscles: SubMuscles[]
+}
+
+export interface DropdownProps {
+  expanded?: boolean
   onPress: () => void
 }
 
-export type MuscleName =
-  | 'Shoulders'
-  | 'Abs'
-  | 'Chest'
-  | 'Triceps'
-  | 'Back'
-  | 'Biceps'
-  | 'Legs'
-  | 'Glutes'
+export type AddWorkoutState = {
+  selectedMainMuscleId: string | null
+  selectedSubMuscleId: string | null
+  selectedExerciseIds: string[]
+}
 
-export interface MainMuscleProps extends MainMuscleGroup {
-  
+export type AddWorkoutAction =
+  | { type: 'SELECT_MAIN_MUSCLE'; payload: string }
+  | { type: 'SELECT_SUB_MUSCLE'; payload: string | null }
+  | { type: 'TOGGLE_EXERCISE'; payload: string }
+  | { type: 'RESET' }
+
+export interface CheckBoxProps {
+  checked: boolean
+  onChange: (checked: boolean) => void
+  disabled?: boolean
+}
+
+export interface SubmitWorkoutBuild {
+  onSubmit: (build: AddWorkoutState) => void
 }

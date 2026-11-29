@@ -1,18 +1,18 @@
 import { icons } from '@/constants/icons'
-import { ModalProps } from '@/src/types/modal'
+import { AppModalProps } from '@/src/types/modal'
 import { Image } from 'expo-image'
-import { Text, TouchableOpacity, Pressable, View } from 'react-native'
+import { Pressable, Text, TouchableOpacity, View } from 'react-native'
 
-const SessionSettings = ({modalOpen, setModalOpen}: ModalProps) => {
+const SessionSettings = ({ modalOpen, setModalOpen }: AppModalProps) => {
   const clicky = () => {
     console.log('hello')
   }
-      const openSessionSettings = () => {
-        setModalOpen(!modalOpen)
-      }
+  const openSessionSettings = () => {
+    setModalOpen(!modalOpen)
+  }
 
   return (
-    <View className='p-4 border-[2px] bg-primary'>
+    <View className='p-5  bg-primary'>
       <TouchableOpacity className='mb-4 w-[32px]' onPress={openSessionSettings}>
         <Image
           source={icons.close}

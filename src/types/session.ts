@@ -1,9 +1,12 @@
+import { AddWorkoutState } from "./exercise"
+
 export interface WorkoutSession {
-    session_id: string,
-    status: 'Not Started' | 'In Progress' | 'Completed' | 'Ended'
-    time_started: string
-    time_ended: string | null
-    exercise_list: SessionMuscleGroup[]
+  session_id: string
+  status: 'Not Started' | 'In Progress' | 'Completed' | 'Ended'
+  time_started: string
+  time_ended: string | null
+  exercise_list: SessionMuscleGroup[]
+  buildWorkout: (selectedState: AddWorkoutState) => void
 }
 
 export interface SessionMuscleGroup{

@@ -104,7 +104,7 @@
   }
 
   .add-workout-btn {
-    @apply border-2 h-14 mt-4 border-dashed border-disabled-1 justify-center
+    @apply border-2 h-14 my-4 border-dashed border-disabled-1 justify-center
   }
 
   .add-workout-btn-text {
@@ -146,6 +146,26 @@
   .main-button-text {
     @apply text-4xl font-bebas-bold text-disabled-1
   }
+
+  .exercise-item {
+    @apply flex-row items-center gap-2 w-[48.7%]
+  }
+
+  .exercise-item-checkbox {
+    @apply shadow-[-2px_2px_0px_rgba(0,0,0,1)] mb-[2px] border-2 rounded-[2px] h-5 w-5 items-center justify-center transition-all
+  }
+
+   .exercise-item:active .exercise-item-checkbox {
+    @apply shadow-[0px_0px_0px_rgba(0,0,0,1)]
+   }
+
+   .workout-builder-option-btn {
+    @apply w-7 h-7 border-2 rounded-[2px] shadow-[-2px_2px_0px_rgba(0,0,0,1)] active:shadow-[0px_0px_0px_rgba(0,0,0,1)] transition-all items-center justify-center
+   }
+
+   .workout-builder-exercise-btn {
+    @apply p-2 border-2 rounded-[2px] flex-row justify-between items-center h-12 shadow-[-3px_3px_0px_rgba(0,0,0,1)] active:shadow-[0px_0px_0px_rgba(0,0,0,1)] transition-all
+   }
 
 
 

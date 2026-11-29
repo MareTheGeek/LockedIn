@@ -1,9 +1,9 @@
 import { icons } from '@/constants/icons'
 import { Image } from 'expo-image'
 import { Text, View, Pressable, TouchableOpacity } from 'react-native'
-import { ModalProps } from '@/src/types/modal'
+import { AppModalProps } from '@/src/types/modal'
 
-const SessionStatusIsland = ({modalOpen, setModalOpen}: ModalProps) => {
+const SessionStatusIsland = ({modalOpen, setModalOpen}: AppModalProps) => {
     const openSessionSettings = () => {
       setModalOpen(!modalOpen)
     }

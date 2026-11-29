@@ -9,13 +9,17 @@ import insightsFocused from '@/assets/icons/insightsFocused.svg'
 import profileFocused from '@/assets/icons/profileFocused.svg'
 import sessionHistoryFocused from '@/assets/icons/session-historyFocused.svg'
 
-import exercise from '@/assets/icons/exercise.svg'
-import checkmark from '@/assets/icons/checkmark.svg'
-import settings from '@/assets/icons/settings.svg'
-import close from '@/assets/icons/close.svg'
-import buttonGo from '@/assets/icons/button-go.svg'
-import arrowDown from '@/assets/icons/arrow-down.svg'
 import arrowDownDisabled from '@/assets/icons/arrow-down-disabled.svg'
+import arrowDown from '@/assets/icons/arrow-down.svg'
+import buttonGo from '@/assets/icons/button-go.svg'
+import checkbox from '@/assets/icons/checkbox.svg'
+import checkmark from '@/assets/icons/checkmark.svg'
+import close from '@/assets/icons/close.svg'
+import close2 from '@/assets/icons/close2.svg'
+import exercise from '@/assets/icons/exercise.svg'
+import expand from '@/assets/icons/expand.svg'
+import menu from '@/assets/icons/menu.svg'
+import settings from '@/assets/icons/settings.svg'
 
 export const icons = {
   notFocused: {
@@ -35,9 +39,13 @@ export const icons = {
   checkmark,
   settings,
   close,
+  close2,
   buttonGo,
   arrowDown,
   arrowDownDisabled,
+  checkbox,
+  expand,
+  menu,
 } as const
 
 export type IconKey = keyof typeof icons

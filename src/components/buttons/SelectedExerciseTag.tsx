@@ -1,0 +1,32 @@
+import { icons } from '@/constants/icons'
+import { CheckBoxProps, Exercise } from '@/src/types/exercise'
+import { Image } from 'expo-image'
+import { Pressable, Text, TouchableOpacity } from 'react-native'
+
+const SelectedExerciseTag = ({
+  id,
+  name,
+  checked,
+  onChange,
+  disabled = false,
+}: Exercise & CheckBoxProps) => {
+  return (
+    <Pressable className='bg-secondary py-[6px] px-2 rounded-[2px] flex-row justify-center items-center '>
+      <Text className='font-bebas text-[24px] pt-[2px] text-primary mr-3'>
+        {name}
+      </Text>
+      <TouchableOpacity
+        className='justify-center items-center w-4 h-4'
+        onPress={() => !disabled && onChange(!checked)}
+      >
+        <Image
+          source={icons.close2}
+          contentFit='contain'
+          style={{ width: 14, height: 14 }}
+        />
+      </TouchableOpacity>
+    </Pressable>
+  )
+}
+
+export default SelectedExerciseTag

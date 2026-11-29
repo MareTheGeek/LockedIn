@@ -100,5 +100,9 @@ export const mockWorkoutSession: WorkoutSession[] = [
         ],
       },
     ],
+    buildWorkout(selectedState) {
+      
+    },
   },
 ]
+
