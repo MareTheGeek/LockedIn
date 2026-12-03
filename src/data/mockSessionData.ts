@@ -1,5 +1,5 @@
-import { mockMuscleGroup } from './mockExerciseData'
 import { WorkoutSession } from '../types/session'
+import { mockMuscleGroup } from './mockExerciseData'
 
 export const mockWorkoutSession: WorkoutSession[] = [
   {
@@ -100,9 +100,7 @@ export const mockWorkoutSession: WorkoutSession[] = [
         ],
       },
     ],
-    buildWorkout(selectedState) {
-      
-    },
+    buildWorkout(selectedState) {},
+    removeBuild(muscleBuild) {},
   },
 ]
-

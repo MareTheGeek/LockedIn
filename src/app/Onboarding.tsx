@@ -9,7 +9,9 @@ const Onboarding = () => {
   const ref = useRef<BottomSheetRefProps>(null)
   const onPress = useCallback(() => {
     const isActive = ref?.current?.isActive()
-    isActive ? ref?.current?.scrollTo(0) : ref?.current?.scrollTo(ref.current.MAX_TRANSLATE_Y)
+    isActive
+      ? ref?.current?.scrollTo(0)
+      : ref?.current?.scrollTo(ref?.current?.MAX_TRANSLATE_Y / 1.25)
   }, [])
   return (
     <GestureHandlerRootView className='flex-1'>

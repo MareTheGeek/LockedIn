@@ -7,6 +7,7 @@ export interface WorkoutSession {
   time_ended: string | null
   exercise_list: SessionMuscleGroup[]
   buildWorkout: (selectedState: AddWorkoutState) => void
+  removeBuild: (selectedBuild: SessionMuscleGroup) => void
 }
 
 export interface SessionMuscleGroup{

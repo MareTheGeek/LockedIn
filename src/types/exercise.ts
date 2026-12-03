@@ -41,3 +41,7 @@ export interface CheckBoxProps {
 export interface SubmitWorkoutBuild {
   onSubmit: (build: AddWorkoutState) => void
 }
+
+export interface ButtonPress {
+  pressedButton: () => void
+}

@@ -1,13 +1,39 @@
 import { icons } from '@/constants/icons'
-import { useSessionStore } from '@/src/store/useSessionStore'
 import { SessionMuscleGroup } from '@/src/types/session'
 import { Image } from 'expo-image'
+import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
+import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated'
 import WorkoutBuildExercise from '../buttons/WorkoutBuildExercise'
+import EditRemove from '../modal/EditRemove'
+import { ButtonPress } from '@/src/types/exercise'
 
-const WorkoutBuild = ({ main_muscle_group, exercises }: SessionMuscleGroup) => {
+const WorkoutBuild = ({
+  main_muscle_group,
+  main_muscle_id,
+  exercises,
+  pressedButton,
+}: SessionMuscleGroup & ButtonPress) => {
+  const [buildOptionOpen, setBuildOptionOpen] = useState<boolean>(false)
+  const openBuildOptions = () => {
+    setBuildOptionOpen((prev) => !prev)
+  }
   return (
-    <View className='border-2 rounded-[2px] p-4 transition-all bg-primary'>
+    <View className='border-2 rounded-[2px] p-4 bg-accent-1'>
+      {buildOptionOpen && (
+        <Animated.View
+          entering={FadeInUp}
+          exiting={FadeOutUp}
+          className='absolute w-[66%] m-4 right-0 top-11 z-10 flex-1'
+        >
+          <EditRemove
+            main_muscle_group={main_muscle_group}
+            main_muscle_id={main_muscle_id}
+            exercises={exercises}
+            pressedButton={pressedButton}
+          />
+        </Animated.View>
+      )}
       <View className='flex-row justify-between items-center'>
         <View className=''>
           <Text className='text-4xl font-bebas-bold leading-8'>
@@ -18,14 +44,17 @@ const WorkoutBuild = ({ main_muscle_group, exercises }: SessionMuscleGroup) => {
           </Text>
         </View>
         <View className='flex-row gap-2'>
-          <Pressable className='workout-builder-option-btn bg-primary '>
+          <Pressable className='workout-builder-option-btn bg-primary'>
             <Image
               source={icons.expand}
               contentFit='contain'
               style={{ width: 14, height: 14 }}
             />
           </Pressable>
-          <Pressable className='workout-builder-option-btn bg-accent-1 '>
+          <Pressable
+            className='workout-builder-option-btn bg-accent-1 '
+            onPress={openBuildOptions}
+          >
             <Image
               source={icons.menu}
               contentFit='contain'
@@ -46,7 +75,6 @@ const WorkoutBuild = ({ main_muscle_group, exercises }: SessionMuscleGroup) => {
             sets={btn.sets}
           />
         ))}
-
       </View>
     </View>
   )

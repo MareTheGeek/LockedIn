@@ -5,23 +5,23 @@ import {
   initialState,
 } from '@/src/reducers/addWorkoutReducer'
 import { useSessionStore } from '@/src/store/useSessionStore'
-import { SubmitWorkoutBuild } from '@/src/types/exercise'
-import { AppModalProps } from '@/src/types/modal'
+import { ButtonPress, Exercise, SubmitWorkoutBuild } from '@/src/types/exercise'
 import { findExerciseById } from '@/src/utils/findExercise'
 import { Image } from 'expo-image'
 import { useReducer, useState } from 'react'
 import { Pressable, Text, TouchableOpacity, View } from 'react-native'
+import Animated, { FadeIn } from 'react-native-reanimated'
 import ExerciseListCheckBox from '../buttons/ExerciseListCheckBox'
 import MuscleSubMuscle from '../buttons/MuscleSubMuscle'
 import SelectedExerciseTag from '../buttons/SelectedExerciseTag'
 
 const AddWorkout = ({
-  modalOpen,
-  setModalOpen,
   onSubmit,
-}: AppModalProps & SubmitWorkoutBuild) => {
+  pressedButton,
+}: ButtonPress & SubmitWorkoutBuild) => {
   const [state, dispatch] = useReducer(addWorkoutReducer, initialState)
   const buildWorkout = useSessionStore((store) => store.buildWorkout)
+  const exerciseList = useSessionStore((store) => store.exercise_list)
 
   const [expandedMuscleGroup, setExpandedMuscleGroup] = useState<boolean>(false)
   const [expandedSubMuscleGroup, setExpandedSubMuscleGroup] =
@@ -50,7 +50,9 @@ const AddWorkout = ({
   }
 
   const openAddWorkout = () => {
-    setModalOpen(false)
+    pressedButton()
+    setExpandedSubMuscleGroup(false)
+    setExpandedMuscleGroup(false)
     dispatch({
       type: 'RESET',
     })
@@ -61,10 +63,16 @@ const AddWorkout = ({
     buildWorkout(state)
     openAddWorkout()
   }
+  // console.log(session.exercise_list)
+
+  const checkExerciseList = (exerciseId: Exercise['id']) =>
+    exerciseList.some((group) =>
+      group.exercises.some((exercise) => exercise.exercise_id === exerciseId),
+    )
 
   return (
-    <View className='p-5 bg-primary'>
-      <TouchableOpacity className='mb-4 items-end' onPress={openAddWorkout}>
+    <View className='px-5 '>
+      <TouchableOpacity className='mb-4 ml-auto' onPress={openAddWorkout}>
         <Image
           source={icons.close}
           contentFit='contain'
@@ -88,16 +96,35 @@ const AddWorkout = ({
               {selectedMuscle ? selectedMuscle.name : 'Select Muscle Group'}
             </Text>
 
-            <Image
-              source={icons.arrowDown}
-              contentFit='contain'
-              style={{ width: 18, height: 18 }}
-            />
+            <Animated.View
+              style={{
+                transform: [
+                  { rotateZ: expandedMuscleGroup ? '180deg' : '0deg' },
+                ],
+                transitionProperty: 'transform',
+                transitionDuration: '300ms',
+                transitionTimingFunction: 'ease-in-out',
+              }}
+            >
+              <Image
+                source={icons.arrowDown}
+                contentFit='contain'
+                style={{ width: 18, height: 18 }}
+              />
+            </Animated.View>
           </Pressable>
 
           {/* Expanded Muscle */}
-          <View
+          {/* <View
             className={`${expandedMuscleGroup ? 'h-[280px] opacity-100' : 'h-0 opacity-0'} border-[2px] border-t-0 z-20 absolute bg-primary w-full rounded-[2px] top-[54px] transition-all duration-300 ease-in-out `}
+          ></View> */}
+          <Animated.View
+            className={`border-[2px] border-t-0 z-20 absolute bg-primary w-full rounded-[2px] top-[53px] transition-all duration-300 ease-in-out `}
+            style={{
+              height: expandedMuscleGroup ? 280 : 0,
+              transitionProperty: 'height',
+              transitionDuration: 300,
+            }}
           >
             {expandedMuscleGroup && (
               <View className='flex-row flex-wrap gap-2 p-4'>
@@ -120,7 +147,7 @@ const AddWorkout = ({
                 ))}
               </View>
             )}
-          </View>
+          </Animated.View>
         </View>
       </View>
 
@@ -139,7 +166,7 @@ const AddWorkout = ({
           )}
         </View>
         <View
-          className={`${selectedExercises.length > 0 ? 'border-secondary' : 'border-disabled-1'} border-2 min-h-14 justify-center p-2 rounded-[2px]`}
+          className={`${selectedExercises.length > 0 ? 'border-secondary' : 'border-disabled-1'} border-2 min-h-14 justify-center p-2 rounded-[2px] transition-all`}
         >
           {selectedExercises.length > 0 ? (
             <View className='flex-row flex-wrap gap-2 '>
@@ -148,7 +175,10 @@ const AddWorkout = ({
                   key={exercise.id}
                   id={exercise.id}
                   name={exercise.name}
-                  checked={state.selectedExerciseIds.includes(exercise.id)}
+                  checked={
+                    state.selectedExerciseIds.includes(exercise.id) ||
+                    checkExerciseList(exercise.id)
+                  }
                   onChange={() => {
                     dispatch({
                       type: 'TOGGLE_EXERCISE',
@@ -159,9 +189,11 @@ const AddWorkout = ({
               ))}
             </View>
           ) : (
-            <Text className='font-poppins-medium text-xl tracking-tight text-disabled-1 rounded-[2px] ml-2'>
-              Selected Exercise
-            </Text>
+            <Animated.View entering={FadeIn}>
+              <Text className='font-poppins-medium text-xl tracking-tight text-disabled-1 rounded-[2px] ml-2'>
+                Selected Exercise
+              </Text>
+            </Animated.View>
           )}
         </View>
       </View>
@@ -247,7 +279,10 @@ const AddWorkout = ({
                 key={exercise.id}
                 id={exercise.id}
                 name={exercise.name}
-                checked={state.selectedExerciseIds.includes(exercise.id)}
+                checked={
+                  state.selectedExerciseIds.includes(exercise.id) ||
+                  checkExerciseList(exercise.id)
+                }
                 onChange={() => {
                   dispatch({
                     type: 'TOGGLE_EXERCISE',
@@ -265,7 +300,7 @@ const AddWorkout = ({
       </View>
 
       {/* // Reset / Enter buttons */}
-      <View className='flex-row mb-8'>
+      <View className='flex-row mb-4'>
         <TouchableOpacity
           className='border-[2px] border-secondary h-14 justify-center mr-4 w-[33%]'
           onPress={() => {

@@ -104,11 +104,11 @@
   }
 
   .add-workout-btn {
-    @apply border-2 h-14 my-4 border-dashed border-disabled-1 justify-center
+    @apply border-2 h-14 my-4 border-dashed border-disabled-1 justify-center bg-primary
   }
 
   .add-workout-btn-text {
-    @apply text-center font-poppins-semibold text-disabled-1 text-xl
+    @apply text-center font-poppins-semibold text-disabled-1 text-xl 
   }
 
   .screen-disabled {

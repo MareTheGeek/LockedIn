@@ -1,12 +1,9 @@
 import { icons } from '@/constants/icons'
+import { ButtonPress } from '@/src/types/exercise'
 import { Image } from 'expo-image'
-import { Text, View, Pressable, TouchableOpacity } from 'react-native'
-import { AppModalProps } from '@/src/types/modal'
+import { Text, TouchableOpacity, View } from 'react-native'
 
-const SessionStatusIsland = ({modalOpen, setModalOpen}: AppModalProps) => {
-    const openSessionSettings = () => {
-      setModalOpen(!modalOpen)
-    }
+const SessionStatusIsland = ({ pressedButton }: ButtonPress) => {
   return (
     <View className='session-island'>
       <View className='session-island-header'>
@@ -49,7 +46,7 @@ const SessionStatusIsland = ({modalOpen, setModalOpen}: AppModalProps) => {
 
         <TouchableOpacity
           className='session-island-settings'
-          onPress={openSessionSettings}
+          onPress={pressedButton}
         >
           <Image
             source={icons.settings}

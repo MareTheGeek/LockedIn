@@ -10,7 +10,7 @@ import Animated, {
 } from 'react-native-reanimated'
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window')
-const MAX_TRANSLATE_Y = -SCREEN_HEIGHT + 180
+const MAX_TRANSLATE_Y = -SCREEN_HEIGHT 
 
 type BottonSheetProps = {
   children?: React.ReactNode
@@ -20,6 +20,11 @@ export type BottomSheetRefProps = {
   scrollTo: (destination: number) => void
   isActive: () => boolean
   MAX_TRANSLATE_Y: number
+}
+
+const ransYPercent = (percent:number) => {
+  const transY = (percent / 100) * MAX_TRANSLATE_Y
+  return transY
 }
 
 const BottomSheet = React.forwardRef<BottomSheetRefProps, BottonSheetProps>(
@@ -46,11 +51,15 @@ const BottomSheet = React.forwardRef<BottomSheetRefProps, BottonSheetProps>(
       },
       onUpdate: (e) => {
         translateY.value = e.translationY + context.value.y
-        translateY.value = Math.max(translateY.value, MAX_TRANSLATE_Y)
+        translateY.value = Math.max(translateY.value, MAX_TRANSLATE_Y /1.2)
       },
       onFinalize: () => {
-        if (translateY.value > -SCREEN_HEIGHT / 1.2) {
+        if (translateY.value > MAX_TRANSLATE_Y / 1.5) {
           scrollTo(0)
+        } else if (translateY.value < MAX_TRANSLATE_Y / 1.5) {
+          scrollTo(MAX_TRANSLATE_Y / 1.25)
+        } else if (translateY.value === MAX_TRANSLATE_Y / 1.2) {
+          scrollTo(MAX_TRANSLATE_Y / 1.25)
         }
       },
     })
@@ -58,8 +67,8 @@ const BottomSheet = React.forwardRef<BottomSheetRefProps, BottonSheetProps>(
     const rBottomSheetStyle = useAnimatedStyle(() => {
       const borderRadius = interpolate(
         translateY.value,
-        [MAX_TRANSLATE_Y + 50, MAX_TRANSLATE_Y],
-        [25, 5],
+        [MAX_TRANSLATE_Y / 2, MAX_TRANSLATE_Y / 1.3],
+        [25, 2],
         Extrapolation.CLAMP,
       )
       return {
@@ -70,8 +79,9 @@ const BottomSheet = React.forwardRef<BottomSheetRefProps, BottonSheetProps>(
 
     return (
       <GestureDetector gesture={gesture}>
+
         <Animated.View
-          className='w-full bg-accent-1 absolute border-2'
+          className='w-full bg-primary absolute border-2 z-10 '
           style={[
             {
               height: SCREEN_HEIGHT,
@@ -81,7 +91,7 @@ const BottomSheet = React.forwardRef<BottomSheetRefProps, BottonSheetProps>(
             rBottomSheetStyle,
           ]}
         >
-          <View className='bg-secondary w-20 h-1 self-center my-4 rounded-full' />
+          <View className='bg-secondary w-20 h-1 self-center my-4 rounded-full ' />
           {children}
         </Animated.View>
       </GestureDetector>

@@ -1,7 +1,8 @@
 import { icons } from '@/constants/icons'
 import { CheckBoxProps, Exercise } from '@/src/types/exercise'
 import { Image } from 'expo-image'
-import { Pressable, Text, TouchableOpacity } from 'react-native'
+import { Text, TouchableOpacity } from 'react-native'
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
 
 const SelectedExerciseTag = ({
   id,
@@ -11,7 +12,7 @@ const SelectedExerciseTag = ({
   disabled = false,
 }: Exercise & CheckBoxProps) => {
   return (
-    <Pressable className='bg-secondary py-[6px] px-2 rounded-[2px] flex-row justify-center items-center '>
+    <Animated.View entering={FadeIn} exiting={FadeOut} className='bg-secondary py-[6px] px-2 rounded-[2px] flex-row justify-center items-center transition-all'>
       <Text className='font-bebas text-[24px] pt-[2px] text-primary mr-3'>
         {name}
       </Text>
@@ -25,7 +26,7 @@ const SelectedExerciseTag = ({
           style={{ width: 14, height: 14 }}
         />
       </TouchableOpacity>
-    </Pressable>
+    </Animated.View>
   )
 }
 
