@@ -8,20 +8,38 @@ import { useSessionStore } from '@/src/store/useSessionStore'
 import { ButtonPress, Exercise, SubmitWorkoutBuild } from '@/src/types/exercise'
 import { findExerciseById } from '@/src/utils/findExercise'
 import { Image } from 'expo-image'
-import { useReducer, useState } from 'react'
+import { useEffect, useReducer, useState } from 'react'
 import { Pressable, Text, TouchableOpacity, View } from 'react-native'
-import Animated, { FadeIn } from 'react-native-reanimated'
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
 import ExerciseListCheckBox from '../buttons/ExerciseListCheckBox'
 import MuscleSubMuscle from '../buttons/MuscleSubMuscle'
 import SelectedExerciseTag from '../buttons/SelectedExerciseTag'
 
 const AddWorkout = ({
   onSubmit,
+  buildToEdit,
+  onBuildLoaded,
   pressedButton,
 }: ButtonPress & SubmitWorkoutBuild) => {
   const [state, dispatch] = useReducer(addWorkoutReducer, initialState)
   const buildWorkout = useSessionStore((store) => store.buildWorkout)
   const exerciseList = useSessionStore((store) => store.exercise_list)
+
+  useEffect(() => {
+    if (!buildToEdit) return
+
+    dispatch({
+      type: 'LOAD_BUILD',
+      payload: {
+        selectedMainMuscleId: buildToEdit.main_muscle_id,
+        selectedSubMuscleId: buildToEdit.exercises[0]?.sub_muscle_id ?? null,
+        selectedExerciseIds: buildToEdit.exercises.map(
+          (exercise) => exercise.exercise_id,
+        ),
+      },
+    })
+    onBuildLoaded()
+  }, [buildToEdit, onBuildLoaded])
 
   const [expandedMuscleGroup, setExpandedMuscleGroup] = useState<boolean>(false)
   const [expandedSubMuscleGroup, setExpandedSubMuscleGroup] =
@@ -63,7 +81,6 @@ const AddWorkout = ({
     buildWorkout(state)
     openAddWorkout()
   }
-  // console.log(session.exercise_list)
 
   const checkExerciseList = (exerciseId: Exercise['id']) =>
     exerciseList.some((group) =>
@@ -71,8 +88,8 @@ const AddWorkout = ({
     )
 
   return (
-    <View className='px-5 '>
-      <TouchableOpacity className='mb-4 ml-auto' onPress={openAddWorkout}>
+    <View className='px-5 flex-1 bg-primary '>
+      <TouchableOpacity className='mb-4 ml-auto' onPressOut={openAddWorkout}>
         <Image
           source={icons.close}
           contentFit='contain'
@@ -165,8 +182,12 @@ const AddWorkout = ({
             </View>
           )}
         </View>
-        <View
-          className={`${selectedExercises.length > 0 ? 'border-secondary' : 'border-disabled-1'} border-2 min-h-14 justify-center p-2 rounded-[2px] transition-all`}
+        <Animated.View
+          className={`${selectedExercises.length > 0 ? 'border-secondary' : 'border-disabled-1'} border-2 justify-center p-2 rounded-[2px]`}
+          // layout={LinearTransition.duration(1000)}
+          style={{
+            minHeight: 56,
+          }}
         >
           {selectedExercises.length > 0 ? (
             <View className='flex-row flex-wrap gap-2 '>
@@ -189,13 +210,13 @@ const AddWorkout = ({
               ))}
             </View>
           ) : (
-            <Animated.View entering={FadeIn}>
+            <Animated.View entering={FadeIn} exiting={FadeOut}>
               <Text className='font-poppins-medium text-xl tracking-tight text-disabled-1 rounded-[2px] ml-2'>
                 Selected Exercise
               </Text>
             </Animated.View>
           )}
-        </View>
+        </Animated.View>
       </View>
 
       {/* Submuscle dropdown */}

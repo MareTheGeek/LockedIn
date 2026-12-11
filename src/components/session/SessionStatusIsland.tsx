@@ -46,7 +46,7 @@ const SessionStatusIsland = ({ pressedButton }: ButtonPress) => {
 
         <TouchableOpacity
           className='session-island-settings'
-          onPress={pressedButton}
+          onPressOut={pressedButton}
         >
           <Image
             source={icons.settings}

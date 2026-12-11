@@ -12,7 +12,12 @@ const SelectedExerciseTag = ({
   disabled = false,
 }: Exercise & CheckBoxProps) => {
   return (
-    <Animated.View entering={FadeIn} exiting={FadeOut} className='bg-secondary py-[6px] px-2 rounded-[2px] flex-row justify-center items-center transition-all'>
+    <Animated.View
+      entering={FadeIn.delay(100)}
+      exiting={FadeOut.delay(100)}
+    
+      className='bg-secondary py-[6px] px-2 rounded-[2px] flex-row justify-center items-center transition-all'
+    >
       <Text className='font-bebas text-[24px] pt-[2px] text-primary mr-3'>
         {name}
       </Text>

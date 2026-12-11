@@ -30,6 +30,8 @@ export default function App() {
         Sign Up
       </Link>
 
+      
+
 
     </SafeAreaView>
   )

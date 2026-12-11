@@ -33,6 +33,9 @@ export const addWorkoutReducer = (
           : [...state.selectedExerciseIds, action.payload],
       }
 
+    case 'LOAD_BUILD':
+      return action.payload
+
     case 'RESET':
       return initialState
 

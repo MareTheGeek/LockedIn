@@ -1,26 +1,24 @@
 import { icons } from '@/constants/icons'
+import { ButtonPress, EditRemoveButtons } from '@/src/types/exercise'
 import { SessionMuscleGroup } from '@/src/types/session'
 import { Image } from 'expo-image'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated'
 import WorkoutBuildExercise from '../buttons/WorkoutBuildExercise'
-import EditRemove from '../modal/EditRemove'
-import { ButtonPress } from '@/src/types/exercise'
 
 const WorkoutBuild = ({
   main_muscle_group,
   main_muscle_id,
   exercises,
-  pressedButton,
+pressedButton
 }: SessionMuscleGroup & ButtonPress) => {
-  const [buildOptionOpen, setBuildOptionOpen] = useState<boolean>(false)
-  const openBuildOptions = () => {
-    setBuildOptionOpen((prev) => !prev)
-  }
+
   return (
-    <View className='border-2 rounded-[2px] p-4 bg-accent-1'>
-      {buildOptionOpen && (
+    <Animated.View
+          entering={FadeInUp}
+          exiting={FadeOutUp} className='border-2 rounded-[2px] p-4 '>
+      {/* {buildOptionOpen && (
         <Animated.View
           entering={FadeInUp}
           exiting={FadeOutUp}
@@ -30,10 +28,11 @@ const WorkoutBuild = ({
             main_muscle_group={main_muscle_group}
             main_muscle_id={main_muscle_id}
             exercises={exercises}
-            pressedButton={pressedButton}
+            onRemove={onRemove}
+            onEdit={onEdit}
           />
         </Animated.View>
-      )}
+      )} */}
       <View className='flex-row justify-between items-center'>
         <View className=''>
           <Text className='text-4xl font-bebas-bold leading-8'>
@@ -53,7 +52,7 @@ const WorkoutBuild = ({
           </Pressable>
           <Pressable
             className='workout-builder-option-btn bg-accent-1 '
-            onPress={openBuildOptions}
+            onPress={pressedButton}
           >
             <Image
               source={icons.menu}
@@ -76,7 +75,7 @@ const WorkoutBuild = ({
           />
         ))}
       </View>
-    </View>
+    </Animated.View>
   )
 }
 
