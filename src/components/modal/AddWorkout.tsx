@@ -2,7 +2,7 @@ import { icons } from '@/constants/icons'
 import { mockMuscleGroup } from '@/src/data/mockExerciseData'
 import {
   addWorkoutReducer,
-  initialState,
+  initialWorkoutState,
 } from '@/src/reducers/addWorkoutReducer'
 import { useSessionStore } from '@/src/store/useSessionStore'
 import { ButtonPress, Exercise, SubmitWorkoutBuild } from '@/src/types/exercise'
@@ -21,7 +21,7 @@ const AddWorkout = ({
   onBuildLoaded,
   pressedButton,
 }: ButtonPress & SubmitWorkoutBuild) => {
-  const [state, dispatch] = useReducer(addWorkoutReducer, initialState)
+  const [state, dispatch] = useReducer(addWorkoutReducer, initialWorkoutState)
   const buildWorkout = useSessionStore((store) => store.buildWorkout)
   const exerciseList = useSessionStore((store) => store.exercise_list)
 
@@ -132,9 +132,6 @@ const AddWorkout = ({
           </Pressable>
 
           {/* Expanded Muscle */}
-          {/* <View
-            className={`${expandedMuscleGroup ? 'h-[280px] opacity-100' : 'h-0 opacity-0'} border-[2px] border-t-0 z-20 absolute bg-primary w-full rounded-[2px] top-[54px] transition-all duration-300 ease-in-out `}
-          ></View> */}
           <Animated.View
             className={`border-[2px] border-t-0 z-20 absolute bg-primary w-full rounded-[2px] top-[53px] transition-all duration-300 ease-in-out `}
             style={{

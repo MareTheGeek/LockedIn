@@ -5,7 +5,6 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler'
 import Animated, {
   Extrapolation,
   interpolate,
-  LinearTransition,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -24,7 +23,6 @@ export type BottomSheetRefProps = {
   isActive: () => boolean
   MAX_TRANSLATE_Y: number
 }
-
 
 // maxTranslateY is a redundant variable because you set the bottom sheet to inherit the height of children.
 // its not the child height, its the position
@@ -103,23 +101,9 @@ const BottomSheet = React.forwardRef<BottomSheetRefProps, BottonSheetProps>(
 
     return (
       <GestureDetector gesture={gesture}>
-        {/* disabled background */}
-        <Animated.View
-          className='absolute w-full h-full z-10'
-          style={[
-            { backgroundColor: colors.secondary, opacity: 0.5 },
-            disableBackground,
-          ]}
-        >
-          <Pressable
-            className='w-full h-full'
-            onPressOut={() => scrollTo(0)}
-          ></Pressable>
-        </Animated.View>
-
         {/* bottom sheet */}
         <Animated.View
-          className='w-full bg-primary absolute border-2 z-20'
+          className='w-full bg-primary absolute border-2 z-10'
           style={[
             {
               // height: SCREEN_HEIGHT,
@@ -133,7 +117,20 @@ const BottomSheet = React.forwardRef<BottomSheetRefProps, BottonSheetProps>(
           {/* header line */}
           <View className='bg-secondary w-20 h-1 self-center my-4' />
           {children}
-          <View className='my-10'/>
+          <View className='my-10' />
+        </Animated.View>
+        {/* disabled background */}
+        <Animated.View
+          className='absolute w-full h-full '
+          style={[
+            { backgroundColor: colors.secondary, opacity: 0.5 },
+            disableBackground,
+          ]}
+        >
+          <Pressable
+            className='w-full h-full'
+            onPressOut={() => scrollTo(0)}
+          ></Pressable>
         </Animated.View>
       </GestureDetector>
     )

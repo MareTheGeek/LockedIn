@@ -20,6 +20,11 @@ import exercise from '@/assets/icons/exercise.svg'
 import expand from '@/assets/icons/expand.svg'
 import menu from '@/assets/icons/menu.svg'
 import settings from '@/assets/icons/settings.svg'
+import threedotmenu from '@/assets/icons/three-dot-menu.svg'
+import next from '@/assets/icons/next.svg'
+import previous from '@/assets/icons/previous.svg'
+import plus from '@/assets/icons/plus.svg'
+import minus from '@/assets/icons/minus.svg'
 
 export const icons = {
   notFocused: {
@@ -46,6 +51,11 @@ export const icons = {
   checkbox,
   expand,
   menu,
+  threedotmenu,
+  next,
+  previous,
+  plus,
+  minus,
 } as const
 
 export type IconKey = keyof typeof icons

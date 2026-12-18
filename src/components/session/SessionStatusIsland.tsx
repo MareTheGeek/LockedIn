@@ -4,6 +4,8 @@ import { Image } from 'expo-image'
 import { Text, TouchableOpacity, View } from 'react-native'
 
 const SessionStatusIsland = ({ pressedButton }: ButtonPress) => {
+
+  
   return (
     <View className='session-island'>
       <View className='session-island-header'>

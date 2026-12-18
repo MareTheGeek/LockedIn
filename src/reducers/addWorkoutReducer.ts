@@ -1,9 +1,99 @@
-import { AddWorkoutAction, AddWorkoutState } from '../types/exercise'
+import {
+  AddSetAction,
+  AddSetState,
+  AddWorkoutAction,
+  AddWorkoutState,
+} from '../types/exercise'
 
-export const initialState: AddWorkoutState = {
+export const initialWorkoutState: AddWorkoutState = {
   selectedMainMuscleId: null,
   selectedSubMuscleId: null,
   selectedExerciseIds: [],
+}
+
+export const initialSetState: AddSetState = {
+  weight: 15,
+  reps: 8,
+  rest: 90,
+  tempo: 'Normal',
+  note: ''
+}
+
+const setConstraints = {
+  minWeight: 2.5,
+  maxWeight: 250,
+  minRep: 1,
+  maxRep: 100,
+  minRest: 10,
+  maxRest: 1200,
+}
+
+function compareMax(currentState: number, max: number, min: number) {
+  if (currentState < max) return currentState + min
+  return max
+}
+
+function compareMin(currentState: number, min: number) {
+  if (currentState > min) return currentState - min
+  return min
+}
+
+export const addSetReducer = (
+  state: AddSetState,
+  action: AddSetAction,
+): AddSetState => {
+  switch (action.type) {
+    case 'ADD_WEIGHT':
+      return {
+        ...state,
+        weight: compareMax(
+          state.weight,
+          setConstraints.maxWeight,
+          setConstraints.minWeight,
+        ),
+      }
+    case 'SUBTRACT_WEIGHT':
+      return {
+        ...state,
+        weight: compareMin(state.weight, setConstraints.minWeight),
+      }
+    case 'ADD_REP':
+      return {
+        ...state,
+        reps: compareMax(
+          state.reps,
+          setConstraints.maxRep,
+          setConstraints.minRep,
+        ),
+      }
+    case 'SUBTRACT_REP':
+      return {
+        ...state,
+        reps: compareMin(state.reps, setConstraints.minRep),
+      }
+    case 'ADD_REST':
+      return {
+        ...state,
+        rest: compareMax(
+          state.rest,
+          setConstraints.maxRest,
+          setConstraints.minRest,
+        ),
+      }
+    case 'SUBTRACT_REST':
+      return {
+        ...state,
+        rest: compareMin(state.rest, setConstraints.minRest),
+      }
+    case 'SET_TEMPO':
+      return { ...state, tempo: state.tempo === 'Normal' ? 'Slow' : 'Normal' }
+    case 'ADD_NOTE':
+      return {...state, note: action.payload}
+    case 'RESET':
+      return initialSetState
+    default:
+      return state
+  }
 }
 
 export const addWorkoutReducer = (
@@ -37,7 +127,7 @@ export const addWorkoutReducer = (
       return action.payload
 
     case 'RESET':
-      return initialState
+      return initialWorkoutState
 
     default:
       return state

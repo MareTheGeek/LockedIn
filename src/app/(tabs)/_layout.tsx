@@ -7,6 +7,7 @@ import BottomSheet, {
 import SmallModal from '@/src/components/modal/SmallModal'
 import { Image } from 'expo-image'
 import { Tabs } from 'expo-router'
+import { PlatformPressable } from 'expo-router/build/react-navigation/index.js'
 import { useCallback, useRef } from 'react'
 import { Pressable, View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
@@ -45,7 +46,7 @@ const TabLayout = () => {
     return (
       <BottomSheet ref={startSessionRef}>
         <SmallModal
-          modalFor='Start Session Home Button'
+          modalFor='StartSession Home Button'
           topButtonLabel='Start Session'
           topButtonLink='/(session)/session-home'
           bottomButtonLabel='Close'
@@ -107,13 +108,13 @@ const TabLayout = () => {
               tabBarButton:
                 tab.name === 'start-session'
                   ? (props) => (
-                      <Pressable {...props} onPress={onPressStartSession}>
+                      <PlatformPressable {...props} onPress={onPressStartSession}>
                         <Image
                           source={icons.notFocused.startSession}
                           contentFit='contain'
                           style={{ width: 50, height: 50 }}
                         />
-                      </Pressable>
+                      </PlatformPressable>
                     )
                   : undefined,
             }}

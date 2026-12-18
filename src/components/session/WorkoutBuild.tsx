@@ -1,5 +1,5 @@
 import { icons } from '@/constants/icons'
-import { ButtonPress, EditRemoveButtons } from '@/src/types/exercise'
+import { EditRemoveButtons } from '@/src/types/exercise'
 import { SessionMuscleGroup } from '@/src/types/session'
 import { Image } from 'expo-image'
 import { useState } from 'react'
@@ -11,28 +11,13 @@ const WorkoutBuild = ({
   main_muscle_group,
   main_muscle_id,
   exercises,
-pressedButton
-}: SessionMuscleGroup & ButtonPress) => {
+  pressedButton,
+}: SessionMuscleGroup & { pressedButton: (id: string) => void }) => {
 
   return (
     <Animated.View
           entering={FadeInUp}
           exiting={FadeOutUp} className='border-2 rounded-[2px] p-4 '>
-      {/* {buildOptionOpen && (
-        <Animated.View
-          entering={FadeInUp}
-          exiting={FadeOutUp}
-          className='absolute w-[66%] m-4 right-0 top-11 z-10 flex-1'
-        >
-          <EditRemove
-            main_muscle_group={main_muscle_group}
-            main_muscle_id={main_muscle_id}
-            exercises={exercises}
-            onRemove={onRemove}
-            onEdit={onEdit}
-          />
-        </Animated.View>
-      )} */}
       <View className='flex-row justify-between items-center'>
         <View className=''>
           <Text className='text-4xl font-bebas-bold leading-8'>
@@ -52,7 +37,7 @@ pressedButton
           </Pressable>
           <Pressable
             className='workout-builder-option-btn bg-accent-1 '
-            onPress={pressedButton}
+            onPress={() => pressedButton(main_muscle_id)}
           >
             <Image
               source={icons.menu}

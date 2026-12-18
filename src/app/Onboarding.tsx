@@ -4,6 +4,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import BottomSheet, {
   BottomSheetRefProps,
 } from '../components/modal/BottomSheet'
+import AddSets from '../components/modal/AddSets'
 
 const Onboarding = () => {
   const ref = useRef<BottomSheetRefProps>(null)
@@ -24,7 +25,7 @@ const Onboarding = () => {
         />
       </View>
       <BottomSheet ref={ref}>
-        <View className='flex-1 bg-accent-2' />
+        <AddSets />
       </BottomSheet>
     </GestureHandlerRootView>
   )

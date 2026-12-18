@@ -11,7 +11,8 @@ const SmallModal = ({
   topButtonLink,
   bottomButtonLink,
   closeModal,
-  topButtonFn, bottomButtonFn
+  topButtonFn,
+  bottomButtonFn,
 }: SmallModalProps) => {
   return (
     <View className='px-6 '>
@@ -22,10 +23,7 @@ const SmallModal = ({
           style={{ width: 32, height: 32 }}
         />
       </TouchableOpacity>
-      {modalTitle && (
-
-      <Text className='small-modal-title'>{modalTitle}</Text>
-      )}
+      {modalTitle && <Text className='small-modal-title'>{modalTitle}</Text>}
 
       <View className='gap-4 my-4'>
         <Link href={topButtonLink} asChild>

@@ -55,7 +55,7 @@
   }
 
   .session-island {
-    @apply bg-secondary rounded-2xl p-4;
+    @apply bg-secondary rounded-2xl p-4 m-4 mt-0;
   }
 
   .session-island-header {
@@ -103,7 +103,7 @@
   }
 
   .add-workout-btn {
-    @apply border-2 h-14 my-4 border-dashed border-disabled-1 justify-center bg-primary;
+    @apply border-2 h-14 mb-4 border-dashed border-disabled-1 justify-center bg-primary;
   }
 
   .add-workout-btn-text {
@@ -140,7 +140,7 @@
   }
 
   .main-button {
-    @apply h-14 items-center justify-between border-2 rounded-[2px] mt-4 transition-all flex-row;
+    @apply h-14 items-center justify-between border-2 rounded-[2px] m-1 transition-all flex-row;
   }
 
   .main-button-disabled {

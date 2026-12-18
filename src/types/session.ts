@@ -1,11 +1,12 @@
 import { AddWorkoutState } from "./exercise"
 
 export interface WorkoutSession {
-  session_id: string
+  session_id: string | null
   status: 'Not Started' | 'In Progress' | 'Completed' | 'Ended'
-  time_started: string
+  time_started: string | null
   time_ended: string | null
-  exercise_list: SessionMuscleGroup[]
+    exercise_list: SessionMuscleGroup[]
+    
   buildWorkout: (selectedState: AddWorkoutState) => void
   removeBuild: (selectedBuild: SessionMuscleGroup) => void
 }
@@ -37,4 +38,9 @@ export interface WorkoutSet {
     tempo: 'Normal' | 'Slow'
     note: string | null
     created_at: string
+}
+
+export interface SessionHomeProps {
+    openAddWorkout: () => void
+    openBuildOptions: (id: string) => void
 }

@@ -42,6 +42,26 @@ export interface CheckBoxProps {
   disabled?: boolean
 }
 
+export type AddSetState = {
+  weight: number
+  reps: number
+  rest: number
+  tempo: 'Normal' | 'Slow'
+  note: string
+}
+
+export type AddSetAction =
+  | { type: 'ADD_WEIGHT' }
+  | { type: 'SUBTRACT_WEIGHT' }
+  | { type: 'ADD_REP' }
+  | { type: 'SUBTRACT_REP' }
+  | { type: 'ADD_REST' }
+  | { type: 'SUBTRACT_REST' }
+  | { type: 'SET_TEMPO' }
+  | { type: 'ADD_NOTE'; payload: string }
+  | { type: 'RESET';  }
+  
+
 export interface SubmitWorkoutBuild {
   onSubmit: (build: AddWorkoutState) => void
   buildToEdit: SessionMuscleGroup | null
@@ -76,4 +96,5 @@ export interface SmallModalProps {
 export interface MainButtonProps {
   enabled: boolean
   buttonFn: () => void
+
 }
