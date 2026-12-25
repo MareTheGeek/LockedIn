@@ -10,22 +10,14 @@ const SmallModal = ({
   bottomButtonLabel,
   topButtonLink,
   bottomButtonLink,
-  closeModal,
+
   topButtonFn,
   bottomButtonFn,
 }: SmallModalProps) => {
   return (
-    <View className='px-6 '>
-      <TouchableOpacity className='mb-4 mr-auto' onPressOut={closeModal}>
-        <Image
-          source={icons.close}
-          contentFit='contain'
-          style={{ width: 32, height: 32 }}
-        />
-      </TouchableOpacity>
+    <View>
       {modalTitle && <Text className='small-modal-title'>{modalTitle}</Text>}
-
-      <View className='gap-4 my-4'>
+      <View className='gap-4 '>
         <Link href={topButtonLink} asChild>
           <Pressable className='small-modal-btn' onPressOut={topButtonFn}>
             <Text className='small-modal-text'>{topButtonLabel}</Text>

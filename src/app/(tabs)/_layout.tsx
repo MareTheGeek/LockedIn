@@ -1,15 +1,13 @@
 import { tabs } from '@/constants/data'
 import { icons } from '@/constants/icons'
 import { colors, components } from '@/constants/theme'
-import BottomSheet, {
-  BottomSheetRefProps,
-} from '@/src/components/modal/BottomSheet'
+import BottomSheet from '@/src/components/modal/BottomSheet'
 import SmallModal from '@/src/components/modal/SmallModal'
+import { useBottomSheetControls } from '@/src/hooks/bottomSheetHook'
 import { Image } from 'expo-image'
 import { Tabs } from 'expo-router'
 import { PlatformPressable } from 'expo-router/build/react-navigation/index.js'
-import { useCallback, useRef } from 'react'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -17,7 +15,7 @@ const tabBar = components.tabBar
 
 const TabLayout = () => {
   const insets = useSafeAreaInsets()
-  const startSessionRef = useRef<BottomSheetRefProps>(null)
+  const {startSessionRef, openStartSession} = useBottomSheetControls()
 
   const TabIcon = ({ icon }: TabIconProps) => {
     return (
@@ -33,15 +31,6 @@ const TabLayout = () => {
     )
   }
 
-  const onPressStartSession = useCallback(() => {
-    const isActive = startSessionRef?.current?.isActive()
-    isActive
-      ? startSessionRef?.current?.scrollTo(0)
-      : startSessionRef?.current?.scrollTo(
-          startSessionRef.current?.MAX_TRANSLATE_Y,
-        )
-  }, [])
-
   const startSessionModal = () => {
     return (
       <BottomSheet ref={startSessionRef}>
@@ -52,14 +41,13 @@ const TabLayout = () => {
           bottomButtonLabel='Close'
           bottomButtonLink='/(tabs)'
           topButtonFn={() => {
-            onPressStartSession()
+            openStartSession()
             console.log('Session Started')
           }}
           bottomButtonFn={() => {
-            onPressStartSession()
+            openStartSession()
             console.log('Closed')
           }}
-          closeModal={onPressStartSession}
         />
       </BottomSheet>
     )
@@ -108,7 +96,10 @@ const TabLayout = () => {
               tabBarButton:
                 tab.name === 'start-session'
                   ? (props) => (
-                      <PlatformPressable {...props} onPress={onPressStartSession}>
+                      <PlatformPressable
+                        {...props}
+                        onPress={openStartSession}
+                      >
                         <Image
                           source={icons.notFocused.startSession}
                           contentFit='contain'

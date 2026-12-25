@@ -1,6 +1,8 @@
+import { icons } from '@/constants/icons'
 import { colors } from '@/constants/theme'
+import { Image } from 'expo-image'
 import React, { useCallback, useImperativeHandle } from 'react'
-import { Dimensions, Pressable, View } from 'react-native'
+import { Dimensions, Keyboard, Pressable, View } from 'react-native'
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler'
 import Animated, {
   Extrapolation,
@@ -11,11 +13,10 @@ import Animated, {
 } from 'react-native-reanimated'
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window')
-export const DEFAULT_MAX_TRANSLATE_Y = -SCREEN_HEIGHT
+ const maxTranslateY = -SCREEN_HEIGHT
 
 type BottonSheetProps = {
   children?: React.ReactNode
-  maxTranslateY?: number
 }
 
 export type BottomSheetRefProps = {
@@ -24,21 +25,25 @@ export type BottomSheetRefProps = {
   MAX_TRANSLATE_Y: number
 }
 
-// maxTranslateY is a redundant variable because you set the bottom sheet to inherit the height of children.
-// its not the child height, its the position
+// maxTranslateY is a redundant variable because, by removing height,
+// you have set the bottom sheet to inherit the height of children.
+// maxTransY is not the child height, its the position
 
 const BottomSheet = React.forwardRef<BottomSheetRefProps, BottonSheetProps>(
-  ({ children, maxTranslateY = DEFAULT_MAX_TRANSLATE_Y }, ref) => {
+  ({ children  }, ref) => {
     const translateY = useSharedValue(0)
     const active = useSharedValue(false)
+
+    const isActive = useCallback(() => {
+      return active.value
+    }, [])
+
     const scrollTo = useCallback((destination: number) => {
       'worklet'
       active.value = destination !== 0
       translateY.value = withSpring(destination, { damping: 100 })
     }, [])
-    const isActive = useCallback(() => {
-      return active.value
-    }, [])
+
     useImperativeHandle(
       ref,
       () => ({
@@ -48,6 +53,7 @@ const BottomSheet = React.forwardRef<BottomSheetRefProps, BottonSheetProps>(
       }),
       [scrollTo, isActive, maxTranslateY],
     )
+
     const context = useSharedValue({ y: 0 })
     const gesture = usePanGesture({
       onBegin: () => {
@@ -73,6 +79,11 @@ const BottomSheet = React.forwardRef<BottomSheetRefProps, BottonSheetProps>(
       },
     })
 
+    const closeSheet = useCallback(() => {
+      scrollTo(0)
+      Keyboard.dismiss()
+    }, [])
+
     const rBottomSheetStyle = useAnimatedStyle(() => {
       const borderRadius = interpolate(
         translateY.value,
@@ -95,7 +106,6 @@ const BottomSheet = React.forwardRef<BottomSheetRefProps, BottonSheetProps>(
       )
       return {
         opacity,
-        // transform: [{ translateY: translateY.value }],
       }
     })
 
@@ -103,23 +113,34 @@ const BottomSheet = React.forwardRef<BottomSheetRefProps, BottonSheetProps>(
       <GestureDetector gesture={gesture}>
         {/* bottom sheet */}
         <Animated.View
-          className='w-full bg-primary absolute border-2 z-10'
+          className='w-full bg-primary absolute border-2 z-10 '
           style={[
             {
-              // height: SCREEN_HEIGHT,
-              bottom: -SCREEN_HEIGHT - 50,
+              maxHeight: SCREEN_HEIGHT + 25,
+              bottom: -SCREEN_HEIGHT - 25,
               borderRadius: 25,
             },
+
             rBottomSheetStyle,
           ]}
-          // layout={LinearTransition.duration(1000)}
         >
           {/* header line */}
-          <View className='bg-secondary w-20 h-1 self-center my-4' />
-          {children}
-          <View className='my-10' />
+          <View className='bg-secondary w-20 h-1 self-center mt-5' />
+
+          <View className='flex-1 p-5'>
+            <Pressable className=' ml-auto pb-4' onPressOut={closeSheet}>
+              <Image
+                source={icons.close}
+                contentFit='contain'
+                style={{ width: 32, height: 32 }}
+              />
+            </Pressable>
+            {children}
+          </View>
+          <View className=' pb-[50px]' />
         </Animated.View>
-        {/* disabled background */}
+
+        {/* transparent background */}
         <Animated.View
           className='absolute w-full h-full '
           style={[
@@ -129,7 +150,7 @@ const BottomSheet = React.forwardRef<BottomSheetRefProps, BottonSheetProps>(
         >
           <Pressable
             className='w-full h-full'
-            onPressOut={() => scrollTo(0)}
+            onPressOut={closeSheet}
           ></Pressable>
         </Animated.View>
       </GestureDetector>

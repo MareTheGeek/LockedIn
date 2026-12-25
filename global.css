@@ -116,7 +116,7 @@
 
   /* SmallModalProps */
   .small-modal-title {
-    @apply text-2xl text-center font-poppins-medium tracking-tight;
+    @apply text-2xl text-center font-poppins-medium tracking-tight mb-3;
   }
 
   .small-modal-btn {
@@ -173,5 +173,19 @@
 
   .workout-builder-exercise-btn {
     @apply p-2 border-2 rounded-[2px] flex-row justify-between items-center h-12 shadow-[-3px_3px_0px_rgba(0,0,0,1)] active:shadow-[0px_0px_0px_rgba(0,0,0,1)] transition-all;
+  }
+
+  .muscle-subMuscle-btn {
+    @apply bg-primary 
+      active:bg-secondary active:scale-105 active:border-2 border-1 border-secondary items-center 
+      justify-center rounded-[2px] w-[48.6%] h-14 transition-all
+  }
+
+  .muscle-subMuscle-text {
+    @apply font-bebas-bold text-3xl text-center tracking-[-0.4px] pt-[2px]
+  }
+
+  .muscle-subMuscle-btn:active .muscle-subMuscle-text {
+    @apply text-primary;
   }
 }

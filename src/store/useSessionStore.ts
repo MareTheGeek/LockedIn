@@ -1,5 +1,5 @@
-import { create } from 'zustand'
 import * as Crypto from 'expo-crypto'
+import { create } from 'zustand'
 import { mockMuscleGroup } from '../data/mockExerciseData'
 import {
   SessionExercise,
@@ -101,5 +101,38 @@ export const useSessionStore = create<WorkoutSession>((set) => ({
       )
       return { exercise_list: newExerciseList }
     })
+  },
+
+  addSet: (setInput, sessionExerciseId) => {
+    if (!sessionExerciseId) return
+
+    const setId = Crypto.randomUUID()
+
+    set((state) => ({
+      exercise_list: state.exercise_list.map((group) => ({
+        ...group,
+        exercises: group.exercises.map((exercise) => {
+          if (exercise.session_exercise_id !== sessionExerciseId) {
+            return exercise
+          }
+
+          return {
+            ...exercise,
+            sets: [
+              ...exercise.sets,
+              {
+                set_id: setId,
+                set_number: setInput.set_number,
+                weight: setInput.weight,
+                reps: setInput.reps,
+                rest_time: setInput.rest,
+                tempo: setInput.tempo,
+                note: setInput.note,
+              },
+            ],
+          }
+        }),
+      })),
+    }))
   },
 }))

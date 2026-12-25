@@ -18,11 +18,6 @@ export interface MainMuscle {
   subMuscles: SubMuscles[]
 }
 
-export interface DropdownProps {
-  expanded?: boolean
-  onPress: () => void
-}
-
 export type AddWorkoutState = {
   selectedMainMuscleId: string | null
   selectedSubMuscleId: string | null
@@ -34,7 +29,7 @@ export type AddWorkoutAction =
   | { type: 'SELECT_SUB_MUSCLE'; payload: string | null }
   | { type: 'TOGGLE_EXERCISE'; payload: string }
   | { type: 'RESET' }
-  | { type: 'LOAD_BUILD'; payload: AddWorkoutState}
+  | { type: 'LOAD_BUILD'; payload: AddWorkoutState }
 
 export interface CheckBoxProps {
   checked: boolean
@@ -43,14 +38,16 @@ export interface CheckBoxProps {
 }
 
 export type AddSetState = {
+  set_number: number
   weight: number
   reps: number
   rest: number
   tempo: 'Normal' | 'Slow'
-  note: string
+  note: string | null
 }
 
 export type AddSetAction =
+  | { type: 'INCREMENT_SET_NUM'; payload: number }
   | { type: 'ADD_WEIGHT' }
   | { type: 'SUBTRACT_WEIGHT' }
   | { type: 'ADD_REP' }
@@ -59,22 +56,26 @@ export type AddSetAction =
   | { type: 'SUBTRACT_REST' }
   | { type: 'SET_TEMPO' }
   | { type: 'ADD_NOTE'; payload: string }
-  | { type: 'RESET';  }
-  
+  | { type: 'RESET' }
 
-export interface SubmitWorkoutBuild {
-  onSubmit: (build: AddWorkoutState) => void
-  buildToEdit: SessionMuscleGroup | null
-  onBuildLoaded: () => void
+export interface AddWokroutProps {
+  addWorkoutState: AddWorkoutState
+  addWorkoutActions: (action: AddWorkoutAction) => void
+  // onSubmitBuild: (build: AddWorkoutState) => void
+  // buildToEdit: SessionMuscleGroup | null
+  // onBuildLoaded: () => void
+  closeModal: () => void
+}
+
+export interface AddSetsProps {
+  addSetState: AddSetState
+  addSetActions: (action: AddSetAction) => void
+  exercise?: string
+  onSubmitSets: () => void
 }
 
 export interface ButtonPress {
   pressedButton: () => void
-}
-
-export interface EditRemoveButtons {
-  onEdit: () => void
-  onRemove: () => void
 }
 
 export interface SmallModalProps {
@@ -89,12 +90,9 @@ export interface SmallModalProps {
 
   topButtonFn: () => void
   bottomButtonFn: () => void
-
-  closeModal: () => void
 }
 
 export interface MainButtonProps {
   enabled: boolean
   buttonFn: () => void
-
 }

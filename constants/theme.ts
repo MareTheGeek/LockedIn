@@ -9,6 +9,12 @@ export const colors = {
   destructive: '#DC2626',
 } as const
 
+export const colorRgbaCode = {
+  primary: '255, 241, 232',
+  accent1: '253, 190, 1',
+  accent2: '253, 88, 0',
+} as const
+
 export const spacing = {
   0: 0,
   1: 4,

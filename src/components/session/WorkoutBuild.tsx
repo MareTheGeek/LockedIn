@@ -1,8 +1,6 @@
 import { icons } from '@/constants/icons'
-import { EditRemoveButtons } from '@/src/types/exercise'
 import { SessionMuscleGroup } from '@/src/types/session'
 import { Image } from 'expo-image'
-import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated'
 import WorkoutBuildExercise from '../buttons/WorkoutBuildExercise'

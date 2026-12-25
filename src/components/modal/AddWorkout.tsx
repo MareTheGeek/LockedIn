@@ -1,85 +1,100 @@
-import { icons } from '@/constants/icons'
 import { mockMuscleGroup } from '@/src/data/mockExerciseData'
-import {
-  addWorkoutReducer,
-  initialWorkoutState,
-} from '@/src/reducers/addWorkoutReducer'
 import { useSessionStore } from '@/src/store/useSessionStore'
-import { ButtonPress, Exercise, SubmitWorkoutBuild } from '@/src/types/exercise'
+import { AddWokroutProps, Exercise } from '@/src/types/exercise'
 import { findExerciseById } from '@/src/utils/findExercise'
-import { Image } from 'expo-image'
-import { useEffect, useReducer, useState } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { Pressable, Text, TouchableOpacity, View } from 'react-native'
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
+import DropDownUI, { DropdownUIRefProps } from '../buttons/DropDownUI'
 import ExerciseListCheckBox from '../buttons/ExerciseListCheckBox'
 import MuscleSubMuscle from '../buttons/MuscleSubMuscle'
 import SelectedExerciseTag from '../buttons/SelectedExerciseTag'
+import FullButton from '../buttons/FullButton'
 
 const AddWorkout = ({
-  onSubmit,
-  buildToEdit,
-  onBuildLoaded,
-  pressedButton,
-}: ButtonPress & SubmitWorkoutBuild) => {
-  const [state, dispatch] = useReducer(addWorkoutReducer, initialWorkoutState)
+  addWorkoutState,
+  addWorkoutActions,
+  // onSubmitBuild,
+  // buildToEdit,
+  // onBuildLoaded,
+  closeModal
+}: AddWokroutProps) => {
+  // const [state, dispatch] = useReducer(addWorkoutReducer, initialWorkoutState)
   const buildWorkout = useSessionStore((store) => store.buildWorkout)
   const exerciseList = useSessionStore((store) => store.exercise_list)
 
-  useEffect(() => {
-    if (!buildToEdit) return
+  const muscleDropdownRef = useRef<DropdownUIRefProps>(null)
+  const subMuscleDropdownRef = useRef<DropdownUIRefProps>(null)
 
-    dispatch({
-      type: 'LOAD_BUILD',
-      payload: {
-        selectedMainMuscleId: buildToEdit.main_muscle_id,
-        selectedSubMuscleId: buildToEdit.exercises[0]?.sub_muscle_id ?? null,
-        selectedExerciseIds: buildToEdit.exercises.map(
-          (exercise) => exercise.exercise_id,
-        ),
-      },
-    })
-    onBuildLoaded()
-  }, [buildToEdit, onBuildLoaded])
+  const toggleMuscleDropdown = useCallback(() => {
+    return muscleDropdownRef.current?.toggle()
+  }, [])
 
-  const [expandedMuscleGroup, setExpandedMuscleGroup] = useState<boolean>(false)
-  const [expandedSubMuscleGroup, setExpandedSubMuscleGroup] =
-    useState<boolean>(false)
+  const toggleSubMuscleDropdown = useCallback(() => {
+    return subMuscleDropdownRef.current?.toggle()
+  }, [])
+
+  const closeMuscleDropdown = useCallback(() => {
+    return muscleDropdownRef.current?.closeDropDown()
+  }, [])
+
+  const closeSubMuscleDropdown = useCallback(() => {
+    return subMuscleDropdownRef.current?.closeDropDown()
+  }, [])
+
+  const closeOtherDropdown = useCallback(
+    (opening: 'muscle' | 'subMuscle') => {
+      if (opening === 'muscle') {
+        closeSubMuscleDropdown()
+      } else {
+        closeMuscleDropdown()
+      }
+    },
+    [closeMuscleDropdown, closeSubMuscleDropdown],
+  )
+
+  // useEffect(() => {
+  //   if (!buildToEdit) return
+
+  //   addWorkoutActions({
+  //     type: 'LOAD_BUILD',
+  //     payload: {
+  //       selectedMainMuscleId: buildToEdit.main_muscle_id,
+  //       selectedSubMuscleId: buildToEdit.exercises[0]?.sub_muscle_id ?? null,
+  //       selectedExerciseIds: buildToEdit.exercises.map(
+  //         (exercise) => exercise.exercise_id,
+  //       ),
+  //     },
+  //   })
+  //   onBuildLoaded()
+  // }, [buildToEdit, onBuildLoaded])
 
   const selectedMuscle = mockMuscleGroup.find(
-    (muscle) => muscle.id === state.selectedMainMuscleId,
+    (muscle) => muscle.id === addWorkoutState.selectedMainMuscleId,
   )
+
   const muscleSubMuscles = selectedMuscle?.subMuscles ?? []
   const selectedSubMuscle = muscleSubMuscles.find(
-    (sub) => sub.id === state.selectedSubMuscleId,
+    (sub) => sub.id === addWorkoutState.selectedSubMuscleId,
   )
 
-  const selectedExercises = state.selectedExerciseIds.flatMap((id) => {
-    const exercise = findExerciseById(id)
-    return exercise ? [exercise] : []
-  })
-
-  const expandMuscle = () => {
-    setExpandedMuscleGroup((prev) => !prev)
-    setExpandedSubMuscleGroup(false)
-  }
-  const expandSubMuscle = () => {
-    setExpandedSubMuscleGroup((prev) => !prev)
-    setExpandedMuscleGroup(false)
-  }
-
-  const openAddWorkout = () => {
-    pressedButton()
-    setExpandedSubMuscleGroup(false)
-    setExpandedMuscleGroup(false)
-    dispatch({
-      type: 'RESET',
-    })
-  }
+  const selectedExercises = addWorkoutState.selectedExerciseIds.flatMap(
+    (id) => {
+      const exercise = findExerciseById(id)
+      return exercise ? [exercise] : []
+    },
+  )
 
   const handleSubmitBuild = () => {
-    onSubmit(state)
-    buildWorkout(state)
-    openAddWorkout()
+    // onSubmitBuild(addWorkoutState)
+    buildWorkout(addWorkoutState)
+    closeMuscleDropdown()
+    closeSubMuscleDropdown()
+    addWorkoutActions({
+      type: 'RESET',
+    })
+    closeModal()
+    console.log('onSubmitSets')
   }
 
   const checkExerciseList = (exerciseId: Exercise['id']) =>
@@ -88,80 +103,41 @@ const AddWorkout = ({
     )
 
   return (
-    <View className='px-5 flex-1 bg-primary '>
-      <TouchableOpacity className='mb-4 ml-auto' onPressOut={openAddWorkout}>
-        <Image
-          source={icons.close}
-          contentFit='contain'
-          style={{ width: 32, height: 32 }}
-        />
-      </TouchableOpacity>
-
+    <View className=' flex-1'>
       {/* Muscle group dropdown */}
       <View className='mb-4'>
         <Text className='font-poppins-medium mb-2 text-xl tracking-tight'>
           Muscle Group
         </Text>
-        <View>
-          <Pressable
-            className={`${selectedMuscle ? 'bg-accent-1' : 'bg-primary'} p-4 border-[2px] shadow-[-3px_3px_0px_rgba(0,0,0,1)] flex-row items-center justify-between rounded-[2px] active:shadow-[0px_0px_0px_rgba(0,0,0,1)] transition-all h-14`}
-            onPress={expandMuscle}
-          >
-            <Text
-              className={`${selectedMuscle ? 'font-bebas-bold text-4xl leading-[0]' : 'font-poppins-medium text-xl tracking-tight'}`}
-            >
-              {selectedMuscle ? selectedMuscle.name : 'Select Muscle Group'}
-            </Text>
-
-            <Animated.View
-              style={{
-                transform: [
-                  { rotateZ: expandedMuscleGroup ? '180deg' : '0deg' },
-                ],
-                transitionProperty: 'transform',
-                transitionDuration: '300ms',
-                transitionTimingFunction: 'ease-in-out',
+        <View className='w-full h-14 flex-1'>
+          <View className='z-20  absolute w-full'>
+            <DropDownUI
+              toggleDropDown={() => {
+                toggleMuscleDropdown()
+                closeOtherDropdown('muscle')
               }}
+              isEnabled
+              selected={selectedMuscle?.name}
+              headerColor={'accent1'}
+              ref={muscleDropdownRef}
             >
-              <Image
-                source={icons.arrowDown}
-                contentFit='contain'
-                style={{ width: 18, height: 18 }}
-              />
-            </Animated.View>
-          </Pressable>
-
-          {/* Expanded Muscle */}
-          <Animated.View
-            className={`border-[2px] border-t-0 z-20 absolute bg-primary w-full rounded-[2px] top-[53px] transition-all duration-300 ease-in-out `}
-            style={{
-              height: expandedMuscleGroup ? 280 : 0,
-              transitionProperty: 'height',
-              transitionDuration: 300,
-            }}
-          >
-            {expandedMuscleGroup && (
-              <View className='flex-row flex-wrap gap-2 p-4'>
-                {mockMuscleGroup.map((muscle) => (
-                  <MuscleSubMuscle
-                    key={muscle.id}
-                    id={muscle.id}
-                    name={muscle.name}
-                    expanded={expandedMuscleGroup}
-                    onPress={() => {
-                      dispatch({
-                        type: 'SELECT_MAIN_MUSCLE',
-                        payload: muscle.id,
-                      })
-                      setExpandedMuscleGroup(false)
-                      setExpandedSubMuscleGroup(false)
-                    }}
-                    subMuscles={muscle.subMuscles}
-                  />
-                ))}
-              </View>
-            )}
-          </Animated.View>
+              {mockMuscleGroup.map((muscle) => (
+                <MuscleSubMuscle
+                  key={muscle.id}
+                  id={muscle.id}
+                  name={muscle.name}
+                  onSelectMuscle={() => {
+                    addWorkoutActions({
+                      type: 'SELECT_MAIN_MUSCLE',
+                      payload: muscle.id,
+                    })
+                    closeMuscleDropdown()
+                  }}
+                  subMuscles={muscle.subMuscles}
+                />
+              ))}
+            </DropDownUI>
+          </View>
         </View>
       </View>
 
@@ -181,7 +157,6 @@ const AddWorkout = ({
         </View>
         <Animated.View
           className={`${selectedExercises.length > 0 ? 'border-secondary' : 'border-disabled-1'} border-2 justify-center p-2 rounded-[2px]`}
-          // layout={LinearTransition.duration(1000)}
           style={{
             minHeight: 56,
           }}
@@ -194,11 +169,11 @@ const AddWorkout = ({
                   id={exercise.id}
                   name={exercise.name}
                   checked={
-                    state.selectedExerciseIds.includes(exercise.id) ||
+                    addWorkoutState.selectedExerciseIds.includes(exercise.id) ||
                     checkExerciseList(exercise.id)
                   }
                   onChange={() => {
-                    dispatch({
+                    addWorkoutActions({
                       type: 'TOGGLE_EXERCISE',
                       payload: exercise.id,
                     })
@@ -223,65 +198,35 @@ const AddWorkout = ({
         >
           Sub Muscle
         </Text>
-        <View className='max-h-fit'>
-          {selectedMuscle ? (
-            <Pressable
-              className={`${selectedSubMuscle ? 'bg-accent-2' : 'bg-primary'} p-4 border-[2px] shadow-[-3px_3px_0px_rgba(0,0,0,1)] flex-row items-center justify-between rounded-[2px] active:shadow-[0px_0px_0px_rgba(0,0,0,1)] transition-all h-14`}
-              onPress={expandSubMuscle}
+
+        <View className='w-full h-14 flex-1'>
+          <View className='z-10  absolute w-full'>
+            <DropDownUI
+              toggleDropDown={() => {
+                toggleSubMuscleDropdown()
+                closeOtherDropdown('subMuscle')
+              }}
+              isEnabled={selectedMuscle ? true : false}
+              selected={selectedSubMuscle?.name}
+              headerColor={'accent2'}
+              ref={subMuscleDropdownRef}
             >
-              <Text
-                className={`${selectedSubMuscle ? 'font-bebas-bold text-4xl leading-[0]' : 'font-poppins-medium text-xl tracking-tight'}`}
-              >
-                {selectedSubMuscle
-                  ? selectedSubMuscle.name
-                  : 'Filter by Sub Muscle'}
-              </Text>
-
-              <Image
-                source={icons.arrowDown}
-                contentFit='contain'
-                style={{ width: 18, height: 18 }}
-              />
-            </Pressable>
-          ) : (
-            <Pressable className='p-4 border-[2px] border-disabled-1 shadow-[-3px_3px_0px_rgba(128,128,128,1)] flex-row items-center justify-between rounded-[2px] active:shadow-[0px_0px_0px_rgba(128,128,128,1)] transition-all'>
-              <Text className='font-poppins-medium text-xl text-disabled-1 tracking-tight'>
-                Filter by Sub Muscle
-              </Text>
-
-              <Image
-                source={icons.arrowDownDisabled}
-                contentFit='contain'
-                style={{ width: 18, height: 18 }}
-              />
-            </Pressable>
-          )}
-
-          {/* Expanded Sub Muscle */}
-          <View
-            className={`${expandedSubMuscleGroup ? 'max-h-[280px] opacity-100' : 'max-h-0 opacity-0'} border-[2px] border-t-0 z-10 absolute bg-primary w-full rounded-[2px] top-[54px] transition-all duration-300 ease-in-out `}
-          >
-            {expandedSubMuscleGroup && (
-              <View className='flex-row flex-wrap gap-2 p-4'>
-                {muscleSubMuscles.map((subMuscle) => (
-                  <MuscleSubMuscle
-                    key={subMuscle.id}
-                    id={subMuscle.id}
-                    name={subMuscle.name}
-                    expanded={expandedSubMuscleGroup}
-                    onPress={() => {
-                      dispatch({
-                        type: 'SELECT_SUB_MUSCLE',
-                        payload: subMuscle.id,
-                      })
-                      setExpandedMuscleGroup(false)
-                      setExpandedSubMuscleGroup(false)
-                    }}
-                    exercises={subMuscle.exercises}
-                  />
-                ))}
-              </View>
-            )}
+              {muscleSubMuscles.map((subMuscle) => (
+                <MuscleSubMuscle
+                  key={subMuscle.id}
+                  id={subMuscle.id}
+                  name={subMuscle.name}
+                  onSelectMuscle={() => {
+                    addWorkoutActions({
+                      type: 'SELECT_SUB_MUSCLE',
+                      payload: subMuscle.id,
+                    })
+                    closeSubMuscleDropdown()
+                  }}
+                  exercises={subMuscle.exercises}
+                />
+              ))}
+            </DropDownUI>
           </View>
         </View>
       </View>
@@ -298,11 +243,11 @@ const AddWorkout = ({
                 id={exercise.id}
                 name={exercise.name}
                 checked={
-                  state.selectedExerciseIds.includes(exercise.id) ||
+                  addWorkoutState.selectedExerciseIds.includes(exercise.id) ||
                   checkExerciseList(exercise.id)
                 }
                 onChange={() => {
-                  dispatch({
+                  addWorkoutActions({
                     type: 'TOGGLE_EXERCISE',
                     payload: exercise.id,
                   })
@@ -318,33 +263,25 @@ const AddWorkout = ({
       </View>
 
       {/* // Reset / Enter buttons */}
-      <View className='flex-row mb-4'>
+      <View className='flex-row  gap-4 '>
         <TouchableOpacity
-          className='border-[2px] border-secondary h-14 justify-center mr-4 w-[33%]'
+          className='border-[2px] border-secondary h-14 justify-center w-[33%]'
           onPress={() => {
-            dispatch({
+            addWorkoutActions({
               type: 'RESET',
             })
-            setExpandedMuscleGroup(false)
-            setExpandedSubMuscleGroup(false)
+            closeMuscleDropdown()
+            closeSubMuscleDropdown()
           }}
         >
           <Text className='font-bebas-bold text-4xl text-center'>Reset</Text>
         </TouchableOpacity>
-        {selectedExercises.length > 0 ? (
-          <Pressable
-            className='bg-accent-1 flex-1 h-14 border-[2px]  rounded-[2px] justify-center shadow-[-3px_3px_0px_rgba(0,0,0,1)] active:shadow-[0px_0px_0px_rgba(0,0,0,1)] transition-all'
-            onPress={handleSubmitBuild}
-          >
-            <Text className='font-bebas-bold text-4xl text-center'>Enter</Text>
-          </Pressable>
-        ) : (
-          <Pressable className='bg-primary flex-1 h-14 border-[2px] rounded-[2px] border-disabled-1 justify-center shadow-[-3px_3px_0px_rgba(128,128,128,1)] active:shadow-[0px_0px_0px_rgba(128,128,128,1)] transition-all'>
-            <Text className='font-bebas-bold text-4xl text-center text-disabled-1'>
-              Enter
-            </Text>
-          </Pressable>
-        )}
+        <FullButton
+          isEnabled={selectedExercises.length > 0}
+          buttonText='Save Set'
+          buttonColor='bg-accent-1'
+          onPress={handleSubmitBuild}
+        />
       </View>
     </View>
   )

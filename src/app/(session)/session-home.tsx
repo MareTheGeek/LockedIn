@@ -5,17 +5,21 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { useSessionStore } from '@/src/store/useSessionStore'
 
 import MainButton from '@/src/components/buttons/MainButton'
-import { useSessionHomeActions } from '@/src/components/session/SessionHomeContext'
 import WorkoutBuild from '@/src/components/session/WorkoutBuild'
+
+import { useSessionActions } from '@/src/context/sessionContext'
+
 import { useRouter } from 'expo-router'
 import { styled } from 'nativewind'
 import { SafeAreaView as RNSafeAreaView } from 'react-native-safe-area-context'
+import FullButton from '@/src/components/buttons/FullButton'
+
 const SafeAreaView = styled(RNSafeAreaView)
 
 const SessionHome = () => {
-  const router = useRouter()
   const { exercise_list } = useSessionStore()
-  const { openAddWorkout, openBuildOptions } = useSessionHomeActions()
+  const router = useRouter()
+  const { openAddWorkout, openEditRemove } = useSessionActions()
 
   const handleStartWorkout = () => {
     if (exercise_list.length === 0) return
@@ -23,7 +27,6 @@ const SessionHome = () => {
       pathname: '/(session)/(sets)/exercises/[id]',
       params: { id: exercise_list[0].exercises[0].session_exercise_id },
     })
-    console.log('Start Workout')
   }
 
   return (
@@ -38,6 +41,8 @@ const SessionHome = () => {
             <Text className='add-workout-btn-text'>+ADD WORKOUT</Text>
           </TouchableOpacity>
 
+
+
           {/* Workout build*/}
           <View className='flex-1'>
             <ScrollView>
@@ -49,7 +54,7 @@ const SessionHome = () => {
                       main_muscle_group={builder.main_muscle_group}
                       key={builder.main_muscle_id}
                       main_muscle_id={builder.main_muscle_id}
-                      pressedButton={openBuildOptions}
+                      pressedButton={openEditRemove}
                     />
                   ))}
               </View>

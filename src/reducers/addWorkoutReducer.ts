@@ -12,11 +12,12 @@ export const initialWorkoutState: AddWorkoutState = {
 }
 
 export const initialSetState: AddSetState = {
+  set_number: 1,
   weight: 15,
   reps: 8,
   rest: 90,
   tempo: 'Normal',
-  note: ''
+  note: null,
 }
 
 const setConstraints = {
@@ -26,7 +27,7 @@ const setConstraints = {
   maxRep: 100,
   minRest: 10,
   maxRest: 1200,
-}
+} as const
 
 function compareMax(currentState: number, max: number, min: number) {
   if (currentState < max) return currentState + min
@@ -43,6 +44,11 @@ export const addSetReducer = (
   action: AddSetAction,
 ): AddSetState => {
   switch (action.type) {
+    case 'INCREMENT_SET_NUM':
+      return {
+        ...state,
+        set_number: action.payload + 1,
+      }
     case 'ADD_WEIGHT':
       return {
         ...state,
@@ -88,7 +94,7 @@ export const addSetReducer = (
     case 'SET_TEMPO':
       return { ...state, tempo: state.tempo === 'Normal' ? 'Slow' : 'Normal' }
     case 'ADD_NOTE':
-      return {...state, note: action.payload}
+      return { ...state, note: action.payload }
     case 'RESET':
       return initialSetState
     default:
