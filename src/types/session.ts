@@ -10,6 +10,9 @@ export interface WorkoutSession {
   buildWorkout: (selectedState: AddWorkoutState) => void
   removeBuild: (selectedBuild: SessionMuscleGroup) => void
   addSet: (setInput: AddSetState, currSessExIdSreen: string | null) => void
+  removeSet: (workoutSet: WorkoutSet) => void
+  startWorkout: () => void
+  endSession: () => void
 }
 
 export interface SessionMuscleGroup {
@@ -31,7 +34,7 @@ export interface SessionExercise {
 }
 
 export interface WorkoutSet {
-  set_id?: string
+  set_id: string
   set_number: number
   weight: number
   reps: number
@@ -39,4 +42,9 @@ export interface WorkoutSet {
   tempo: 'Normal' | 'Slow'
   note: string | null
   // created_at: string
+}
+
+export interface SessionStatusIslandProps {
+  totalExercise: number
+  onPressSettings: () => void
 }

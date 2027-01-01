@@ -14,12 +14,20 @@ export const useSessionStore = create<WorkoutSession>((set) => ({
   time_ended: null,
   exercise_list: [],
 
-  buildWorkout: (selectedState) => {
-    if (selectedState.selectedExerciseIds.length === 0) {
-      set({ exercise_list: [] })
-      return
-    }
+  startWorkout: () => {
+    set((state) => {
+      return {
+        ...state,
+        status: state.exercise_list.length > 0 ? 'In Progress' : 'Not Started',
+      }
+    })
+  },
 
+  endSession: () => {
+    set({ status: 'Not Started' })
+  },
+
+  buildWorkout: (selectedState) => {
     const muscle = mockMuscleGroup.find(
       (item) => item.id === selectedState.selectedMainMuscleId,
     )
@@ -28,7 +36,16 @@ export const useSessionStore = create<WorkoutSession>((set) => ({
       return
     }
 
-    const selectedExercises: SessionExercise[] = []
+    if (selectedState.selectedExerciseIds.length === 0) {
+      set((state) => ({
+        exercise_list: state.exercise_list.filter(
+          (group) => group.main_muscle_id !== muscle.id,
+        ),
+      }))
+      return
+    }
+
+    const selectedExercises: SessionExercise[] = [] // incoming exercises
 
     for (const exerciseId of selectedState.selectedExerciseIds) {
       for (const subMuscle of muscle.subMuscles) {
@@ -52,33 +69,28 @@ export const useSessionStore = create<WorkoutSession>((set) => ({
     set((state) => {
       const existingMuscleIndex = state.exercise_list.findIndex(
         (group) => group.main_muscle_id === muscle.id,
-      ) // this checks if the muscle id in selectedState exists in the exerciseList of global
-      // session state, if it exists, it returns its position in the exercise_list array
+      )
 
       const existingExercises =
-        existingMuscleIndex === -1 // if it doesnt exists
-          ? [] // empty
-          : state.exercise_list[existingMuscleIndex].exercises // this specifies the object in exerciseList array
-      const existingExerciseIds = new Set(
-        existingExercises.map((exercise) => exercise.exercise_id),
-      ) // this takes all the exercise ids from that specific workout build and its saves it
-      // into a new Set, thereby removing any duplicates
-      const exercisesToAdd = selectedExercises.filter((exercise) => {
-        // before the exercise objects are placed into sessionExercise array,
-        if (existingExerciseIds.has(exercise.exercise_id)) return false
-        existingExerciseIds.add(exercise.exercise_id)
-        return true
-        // if any of the exercises about to be placed into muscleGroup.exercises array has an id that
-        // exists in new Set (exercises already placed into muscleGroup.exercises)
-      })
-
-      if (exercisesToAdd.length === 0) return {}
+        existingMuscleIndex === -1
+          ? []
+          : state.exercise_list[existingMuscleIndex].exercises
+      const existingExercisesById = new Map(
+        existingExercises.map((exercise): [string, SessionExercise] => [
+          exercise.exercise_id,
+          exercise,
+        ]),
+      )
+      const synchronizedExercises = selectedExercises.map(
+        (exercise) =>
+          existingExercisesById.get(exercise.exercise_id) ?? exercise,
+      )
 
       if (existingMuscleIndex !== -1) {
         return {
           exercise_list: state.exercise_list.map((group, index) =>
             index === existingMuscleIndex
-              ? { ...group, exercises: [...group.exercises, ...exercisesToAdd] }
+              ? { ...group, exercises: synchronizedExercises }
               : group,
           ),
         }
@@ -87,10 +99,11 @@ export const useSessionStore = create<WorkoutSession>((set) => ({
       const newMuscleGroup: SessionMuscleGroup = {
         main_muscle_id: muscle.id,
         main_muscle_group: muscle.name,
-        exercises: exercisesToAdd,
+        exercises: synchronizedExercises,
       }
-
-      return { exercise_list: [...state.exercise_list, newMuscleGroup] }
+      return {
+        exercise_list: [...state.exercise_list, newMuscleGroup],
+      }
     })
   },
 
@@ -130,6 +143,22 @@ export const useSessionStore = create<WorkoutSession>((set) => ({
                 note: setInput.note,
               },
             ],
+          }
+        }),
+      })),
+    }))
+  },
+
+  removeSet: (workoutSet) => {
+    set((state) => ({
+      exercise_list: state.exercise_list.map((group) => ({
+        ...group,
+        exercises: group.exercises.map((ex) => {
+          return {
+            ...ex,
+            sets: ex.sets
+              .filter((sete) => sete.set_id !== workoutSet.set_id)
+              .map((s, i) => ({ ...s, set_number: i + 1 })),
           }
         }),
       })),

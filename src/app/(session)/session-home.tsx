@@ -12,12 +12,12 @@ import { useSessionActions } from '@/src/context/sessionContext'
 import { useRouter } from 'expo-router'
 import { styled } from 'nativewind'
 import { SafeAreaView as RNSafeAreaView } from 'react-native-safe-area-context'
-import FullButton from '@/src/components/buttons/FullButton'
 
 const SafeAreaView = styled(RNSafeAreaView)
 
 const SessionHome = () => {
-  const { exercise_list } = useSessionStore()
+  const { status, exercise_list } = useSessionStore()
+  const startWorkout = useSessionStore((store) => store.startWorkout)
   const router = useRouter()
   const { openAddWorkout, openEditRemove } = useSessionActions()
 
@@ -27,6 +27,8 @@ const SessionHome = () => {
       pathname: '/(session)/(sets)/exercises/[id]',
       params: { id: exercise_list[0].exercises[0].session_exercise_id },
     })
+    startWorkout()
+    console.log(status)
   }
 
   return (
@@ -40,8 +42,6 @@ const SessionHome = () => {
           >
             <Text className='add-workout-btn-text'>+ADD WORKOUT</Text>
           </TouchableOpacity>
-
-
 
           {/* Workout build*/}
           <View className='flex-1'>
@@ -65,7 +65,7 @@ const SessionHome = () => {
           <View className='mt-auto pt-3'>
             <MainButton
               enabled={exercise_list.length > 0}
-              buttonFn={handleStartWorkout}
+              onPress={handleStartWorkout}
             />
           </View>
         </View>

@@ -67,11 +67,11 @@
   }
 
   .session-island-status {
-    @apply bg-disabled-2 px-2 py-1 rounded-[5px] ring-1 ring-disabled-1;
+    @apply  px-2 py-1 rounded-[2px] ring-1;
   }
 
   .session-island-status-text {
-    @apply font-poppins-medium tracking-tight text-[1rem] text-disabled-1;
+    @apply font-poppins-medium tracking-tight text-[1rem];
   }
 
   .session-island-progress-bar-bg {
@@ -140,15 +140,17 @@
   }
 
   .main-button {
-    @apply h-14 items-center justify-between border-2 rounded-[2px] m-1 transition-all flex-row;
+    @apply h-14 items-center border-2 rounded-[2px] transition-all flex-row;
   }
 
   .main-button-disabled {
-    @apply bg-primary border-disabled-1 active:shadow-[0px_0px_0px_rgba(128,128,128,1)] shadow-[-3px_3px_0px_rgba(128,128,128,1)];
+    @apply bg-primary border-disabled-1 top-[-3px] left-[3px]
+      active:top-0 active:left-0;
   }
 
   .main-button-enabled {
-    @apply bg-accent-1 border-secondary shadow-[-3px_3px_0px_rgba(0,0,0,1)] active:shadow-[0px_0px_0px_rgba(0,0,0,1)];
+    @apply bg-accent-1 border-secondary top-[-3px] left-[3px]
+      active:top-0 active:left-0;
   }
 
   .main-button-text {

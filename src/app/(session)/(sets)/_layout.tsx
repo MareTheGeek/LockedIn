@@ -34,6 +34,7 @@ const SetsTabLayout = () => {
   )
   const { id: currentScreenExId } = useGlobalSearchParams<{ id: string }>()
   const currentScreenExPos = exerciseIds.indexOf(currentScreenExId ?? '')
+  
 
   const navigateExerScreen = (direction: number) => {
     if (exerciseIds.length === 0) return

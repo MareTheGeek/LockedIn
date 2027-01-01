@@ -8,10 +8,10 @@ import { ScrollView, Text, View } from 'react-native'
 const options = ['Current', 'History']
 
 const ExerciseDetails = () => {
+  const { exercise_list } = useSessionStore()
+
   const [selectedOption, setSelectedOption] = useState('Current')
   const { id } = useLocalSearchParams<{ id: string }>()
-
-  const { exercise_list } = useSessionStore()
 
   const exercise = exercise_list
     .flatMap((group) => group.exercises)
@@ -58,6 +58,7 @@ const ExerciseDetails = () => {
                 .map((card) => (
                   <SetCard
                     key={card.set_id}
+                    set_id={card.set_id}
                     set_number={card.set_number}
                     weight={card.weight}
                     reps={card.reps}

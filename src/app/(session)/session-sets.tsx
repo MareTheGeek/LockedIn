@@ -30,9 +30,9 @@ const SessionSets = () => {
         </View>
         <ScrollView>
           <View className='gap-2'>
+            {/* <SetCard />
             <SetCard />
-            <SetCard />
-            <SetCard />
+            <SetCard /> */}
           </View>
         </ScrollView>
       </View>

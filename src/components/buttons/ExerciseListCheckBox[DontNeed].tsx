@@ -1,22 +1,19 @@
 import { icons } from '@/constants/icons'
-import { CheckBoxProps, Exercise } from '@/src/types/exercise'
+import { CheckBoxProps } from '@/src/types/exercise'
 import { Image } from 'expo-image'
 import { Pressable, Text, View } from 'react-native'
 
 const ExerciseListCheckBox = ({
-  id,
-  name,
   checked,
-  onChange,
-  disabled = false,
-}: Exercise & CheckBoxProps) => {
+  onPress,
+  exerciseName,
+}: CheckBoxProps) => {
   return (
     <Pressable
       className='exercise-item'
-      onPress={() => !disabled && onChange(!checked)}
-      disabled={disabled}
+      onPress={onPress}
       accessibilityRole='checkbox'
-      accessibilityState={{ checked, disabled }}
+      accessibilityState={{ checked }}
     >
       <View
         className={`${checked ? 'bg-accent-1' : 'bg-primary'} exercise-item-checkbox`}
@@ -30,7 +27,7 @@ const ExerciseListCheckBox = ({
         )}
       </View>
       <Text className='font-bebas-bold text-[24px] pt-[2px] text-wrap max-w-[82%] '>
-        {name}
+        {exerciseName}
       </Text>
     </Pressable>
   )

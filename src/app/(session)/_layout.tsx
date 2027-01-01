@@ -1,14 +1,13 @@
 import '@/global.css'
 import { Stack, useGlobalSearchParams } from 'expo-router'
 import { styled } from 'nativewind'
-import { useCallback, useReducer, useState } from 'react'
+import { useReducer } from 'react'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaView as RNSafeAreaView } from 'react-native-safe-area-context'
 
 import { SessionContext } from '@/src/context/sessionContext'
 import { useBottomSheetControls } from '@/src/hooks/bottomSheetHook'
 import { useSessionStore } from '@/src/store/useSessionStore'
-import { AddWorkoutState } from '@/src/types/exercise'
 import { SessionMuscleGroup } from '@/src/types/session'
 
 import AddSets from '@/src/components/modal/AddSets'
@@ -28,18 +27,8 @@ const SafeAreaView = styled(RNSafeAreaView)
 
 export default function RootLayout() {
   const bottomSheet = useBottomSheetControls()
-  const [build, setBuild] = useState<AddWorkoutState | null>(null)
-  const [buildToEdit, setBuildToEdit] = useState<SessionMuscleGroup | null>(
-    null,
-  )
   const { exercise_list } = useSessionStore()
-  const removeBuild = useSessionStore((store) => store.removeBuild)
-  const addSet = useSessionStore((store) => store.addSet)
-
-  const onBuildLoaded = useCallback(() => {
-    setBuildToEdit(null)
-  }, [])
-
+  const { removeBuild, addSet, removeSet } = useSessionStore()
   const [setState, setAction] = useReducer(addSetReducer, initialSetState)
   const [workoutState, workoutAction] = useReducer(
     addWorkoutReducer,
@@ -56,12 +45,10 @@ export default function RootLayout() {
 
   const handleViewWorkout = () => {
     bottomSheet.openSessionSettings()
-    console.log('View Workout')
   }
 
   const handleEndSession = () => {
     bottomSheet.openSessionSettings()
-    console.log('End Session')
   }
 
   const handleOpenAddSets = () => {
@@ -86,15 +73,15 @@ export default function RootLayout() {
       },
     })
     bottomSheet.openAddWorkout()
-    console.log(`Edit ${builder.main_muscle_group}`)
   }
 
   return (
     <GestureHandlerRootView>
       <SessionContext.Provider
         value={{
+          openSetCardMenu: bottomSheet.openSetCardMenu, // from SetCard
           openAddWorkout: () => {
-            workoutAction({ type: 'RESET' })
+            // workoutAction({ type: 'RESET' })
             bottomSheet.openAddWorkout()
           }, // from session-home
           openEditRemove: bottomSheet.openEditRemove, // from session-home
@@ -114,11 +101,6 @@ export default function RootLayout() {
           <AddWorkout
             addWorkoutState={workoutState}
             addWorkoutActions={workoutAction}
-            // onSubmitBuild={() => {
-            //   setBuild
-            // }}
-            // buildToEdit={buildToEdit}
-            // onBuildLoaded={onBuildLoaded}
             closeModal={bottomSheet.openAddWorkout}
           />
         </BottomSheet>
@@ -154,17 +136,10 @@ export default function RootLayout() {
               }}
             >
               <SmallModal
-                modalFor='Edit/Remove Workout Build'
+                modalFor='Edit/Remove WorkoutBuild'
                 topButtonLabel={`Edit ${builder.main_muscle_group}`}
-                topButtonLink='/(session)/session-home'
-                topButtonFn={
-                  () => handleEditBuild(builder)
-                  //   setBuildToEdit(builder)
-                  //   bottomSheet.openEditRemove(builder.main_muscle_id)
-                  //   bottomSheet.openAddWorkout()
-                }
+                topButtonFn={() => handleEditBuild(builder)}
                 bottomButtonLabel='Remove'
-                bottomButtonLink='/session-home'
                 bottomButtonFn={() => {
                   removeBuild(builder)
                   console.log(`Removed ${builder.main_muscle_group}`)
@@ -174,6 +149,33 @@ export default function RootLayout() {
             </BottomSheet>
           ))}
 
+        {exercise_list &&
+          exercise_list.map((builder) =>
+            builder.exercises.map((ex) =>
+              ex.sets.map((card) => (
+                <BottomSheet
+                  key={card.set_id}
+                  ref={(refId) => {
+                    if (refId) {
+                      bottomSheet.setCardMeuRefs.current.set(card.set_id, refId)
+                    } else {
+                      bottomSheet.setCardMeuRefs.current.delete(card.set_id)
+                    }
+                  }}
+                >
+                  <SmallModal
+                    modalFor='Edit/Remove SetCard'
+                    modalTitle={`Set ${card.set_number}`}
+                    topButtonLabel='Edit'
+                    topButtonFn={() => console.log(card)}
+                    bottomButtonLabel='Remove'
+                    bottomButtonFn={() => removeSet(card)}
+                  />
+                </BottomSheet>
+              )),
+            ),
+          )}
+
         <BottomSheet ref={bottomSheet.addSetsRef}>
           <AddSets
             exercise={exercise?.exercise_name}
@@ -182,7 +184,6 @@ export default function RootLayout() {
             onSubmitSets={() => {
               Keyboard.dismiss()
               addSet(setState, currentSessionExerciseScreen)
-              console.log(setState)
               bottomSheet.openAddSets()
             }}
           />

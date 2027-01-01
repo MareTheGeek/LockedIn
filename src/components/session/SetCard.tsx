@@ -1,16 +1,20 @@
 import { icons } from '@/constants/icons'
+import { useSessionActions } from '@/src/context/sessionContext'
 import { WorkoutSet } from '@/src/types/session'
 import { Image } from 'expo-image'
 import { Text, TouchableOpacity, View } from 'react-native'
 
 const SetCard = ({
+  set_id,
   set_number,
   weight,
   reps,
   rest_time,
   tempo,
   note,
+
 }: WorkoutSet) => {
+   const { openSetCardMenu } = useSessionActions()
   return (
     <View className='bg-primary p-2 border-[1px] rounded-[2px]'>
       <View className='flex-row items-center justify-between h-8  '>
@@ -54,7 +58,10 @@ const SetCard = ({
             </Text>
           </View>
         </View>
-        <TouchableOpacity className=' items-center justify-center px-1'>
+        <TouchableOpacity
+          className=' items-center justify-center px-1'
+          onPress={() => openSetCardMenu(set_id)}
+        >
           <Image
             source={icons.threedotmenu}
             contentFit='contain'
@@ -62,8 +69,8 @@ const SetCard = ({
           />
         </TouchableOpacity>
       </View>
-      {note &&
-        <View className='p-2 bg-secondary/10 mt-2 rounded-[2px]'>
+      {note && (
+        <View className='p-2 bg-secondary/10 mt-2  rounded-[2px]'>
           <View className='flex-row'>
             <Text className='font-poppins-bold text-[16px] tracking-tight mr-1'>
               Note:
@@ -72,7 +79,8 @@ const SetCard = ({
               {note}
             </Text>
           </View>
-        </View>}
+        </View>
+      )}
     </View>
   )
 }

@@ -14,7 +14,7 @@ import Animated, {
 
 type DropdownUIProps = {
   children?: React.ReactNode
-  selected?: string
+  selected?: string 
   isEnabled: boolean
   headerColor: 'primary' | 'accent1' | 'accent2'
   toggleDropDown: () => void

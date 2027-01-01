@@ -1,5 +1,4 @@
 import { Href } from 'expo-router'
-import type { SessionMuscleGroup } from './session'
 
 export interface Exercise {
   id: string
@@ -32,9 +31,9 @@ export type AddWorkoutAction =
   | { type: 'LOAD_BUILD'; payload: AddWorkoutState }
 
 export interface CheckBoxProps {
+  exerciseName: string
   checked: boolean
-  onChange: (checked: boolean) => void
-  disabled?: boolean
+  onPress: () => void
 }
 
 export type AddSetState = {
@@ -61,9 +60,6 @@ export type AddSetAction =
 export interface AddWokroutProps {
   addWorkoutState: AddWorkoutState
   addWorkoutActions: (action: AddWorkoutAction) => void
-  // onSubmitBuild: (build: AddWorkoutState) => void
-  // buildToEdit: SessionMuscleGroup | null
-  // onBuildLoaded: () => void
   closeModal: () => void
 }
 
@@ -85,8 +81,8 @@ export interface SmallModalProps {
   topButtonLabel: string
   bottomButtonLabel: string
 
-  topButtonLink: Href
-  bottomButtonLink: Href
+  topButtonLink?: Href
+  bottomButtonLink?: Href
 
   topButtonFn: () => void
   bottomButtonFn: () => void
@@ -94,5 +90,5 @@ export interface SmallModalProps {
 
 export interface MainButtonProps {
   enabled: boolean
-  buttonFn: () => void
+  onPress: () => void
 }

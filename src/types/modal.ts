@@ -1,5 +1,3 @@
-import { SessionExercise, SessionMuscleGroup } from "./session"
-
 export interface AppModalProps {
   modalOpen: boolean
   setModalOpen: React.Dispatch<React.SetStateAction<boolean>>
@@ -21,10 +19,9 @@ export interface FullButtonProps {
   onPress: () => void
 }
 
-
 export interface SessionContextProps {
   openAddWorkout: () => void
   openEditRemove: (id: string) => void
+  openSetCardMenu: (id: string) => void
   openAddSets: () => void
 }
-

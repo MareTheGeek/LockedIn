@@ -156,7 +156,7 @@ const AddSets = ({
                     noteInputFocused.current = false
                   }}
                   value={addSetState.note ?? undefined}
-                  onChangeText={(note) => () =>
+                  onChangeText={(note) =>
                     addSetActions({ type: 'ADD_NOTE', payload: note })
                   }
                 />
